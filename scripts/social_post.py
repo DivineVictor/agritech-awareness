@@ -1,0 +1,246 @@
+"""Post this week's Agritech Awareness content to LinkedIn, X and Instagram through Buffer.
+
+Run by .github/workflows/social-post.yml. The website is the source of truth:
+  * Flyers: posted on their Tuesday (social/posts.json), from the time set there (Lagos time).
+  * Recordings: posted only once the video is on the website, that is, once
+    data.json gives the week a recording (res.rec.file, a file in this repo, or
+    res.rec.url, a hosted link). LinkedIn and Instagram get the whole video;
+    X gets the first 2 min 20 s (X's limit) and a link to the full session.
+Everything posted is logged in social/posted.json, so nothing goes out twice.
+
+Modes (env MODE): dry-run (default: print, post nothing), check (list Buffer
+channels), live (post).
+"""
+import base64, datetime as dt, json, os, subprocess, sys, tempfile, time
+import urllib.request
+
+API = "https://api.buffer.com"
+UPLOAD = "https://uploads.buffer.com/uploads"
+WAT = dt.timezone(dt.timedelta(hours=1))
+X_MAX_SECONDS = 140
+CATCH_UP_DAYS = 3          # a flyer missed by a late run still goes out within this many days
+MODE = os.environ.get("MODE", "dry-run")
+KEY = os.environ.get("BUFFER_API_KEY", "")
+ONLY_WEEK = os.environ.get("WEEK", "").strip()
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLATFORMS = ["linkedin", "x", "instagram"]
+CLIP_LINE = "The first 2 minutes are here; the full 10-minute session is on our website."
+
+
+def log(*a): print(*a, flush=True)
+
+
+# ---------- Buffer API ----------
+def gql(query, variables=None):
+    req = urllib.request.Request(API, json.dumps({"query": query, "variables": variables or {}}).encode(),
+                                 {"Content-Type": "application/json", "Authorization": f"Bearer {KEY}"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        out = json.load(r)
+    if out.get("errors"):
+        raise RuntimeError(json.dumps(out["errors"])[:800])
+    return out["data"]
+
+
+def organization_id():
+    orgs = gql("query { account { organizations { id name } } }")["account"]["organizations"]
+    if not orgs:
+        raise RuntimeError("No Buffer organization found for this API key.")
+    return orgs[0]["id"]
+
+
+def channels(org):
+    chs = gql("query($o: OrganizationId!) { channels(input: {organizationId: $o}) { id name service isQueuePaused } }",
+              {"o": org})["channels"]
+    found = {}
+    for c in chs:
+        s = (c["service"] or "").lower()
+        p = ("linkedin" if "linkedin" in s else "instagram" if "instagram" in s
+             else "x" if s == "x" or "twitter" in s else None)
+        if p and p not in found:
+            found[p] = c
+    for p in PLATFORMS:   # optional override with repository variables
+        cid = os.environ.get(f"BUFFER_{p.upper()}_CHANNEL_ID")
+        if cid:
+            found[p] = {"id": cid, "name": "(from repository variable)", "service": p}
+    return found
+
+
+def upload_file(org, path):
+    size = os.path.getsize(path)
+    if size > 100 * 1024 * 1024:
+        raise RuntimeError(f"{path} is over 100 MB; compress it first.")
+    meta = ",".join(f"{k} {base64.b64encode(v.encode()).decode()}"
+                    for k, v in (("filename", os.path.basename(path)), ("organizationId", org)))
+    with open(path, "rb") as f:
+        data = f.read()
+    req = urllib.request.Request(UPLOAD, data, method="POST", headers={
+        "Authorization": f"Bearer {KEY}", "Tus-Resumable": "1.0.0",
+        "Content-Type": "application/offset+octet-stream", "Upload-Length": str(size), "Upload-Metadata": meta})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        asset = json.load(r)
+    return wait_ready(org, asset)
+
+
+def wait_ready(org, asset):
+    wait = 5
+    while asset.get("status") == "processing":
+        time.sleep(wait)
+        wait = min(wait * 2, 60)
+        q = gql("query($o: OrganizationId!, $ids: [String!]) { assets(input: {organizationId: $o, ids: $ids}) "
+                "{ edges { node { id status type } } } }", {"o": org, "ids": [asset["id"]]})
+        asset = q["assets"]["edges"][0]["node"]
+    if asset.get("status") == "failed":
+        raise RuntimeError(f"Buffer could not process asset {asset.get('id')}")
+    return asset["id"]
+
+
+_ig_meta = None
+def instagram_reel_metadata():
+    """Find, from the live schema, how to mark an Instagram video as a Reel."""
+    global _ig_meta
+    if _ig_meta is not None:
+        return _ig_meta
+    _ig_meta = {}
+    try:
+        def fields(name):
+            return gql("query($n: String!) { __type(name: $n) { inputFields { name type { name kind ofType { name kind } } } "
+                       "enumValues { name } } }", {"n": name})["__type"] or {}
+        def tname(f):
+            t = f["type"]
+            return t["name"] or (t["ofType"] or {}).get("name")
+        cp = {f["name"]: f for f in fields("CreatePostInput").get("inputFields") or []}
+        if "metadata" not in cp:
+            return _ig_meta
+        md = {f["name"]: f for f in fields(tname(cp["metadata"])).get("inputFields") or []}
+        if "instagram" not in md:
+            return _ig_meta
+        ig = {f["name"]: f for f in fields(tname(md["instagram"])).get("inputFields") or []}
+        inner = {}
+        if "type" in ig:
+            vals = [v["name"] for v in fields(tname(ig["type"])).get("enumValues") or []]
+            if "reel" in vals:
+                inner["type"] = "reel"
+        if "shouldShareToFeed" in ig:
+            inner["shouldShareToFeed"] = True
+        if inner:
+            _ig_meta = {"instagram": inner}
+    except Exception as e:
+        log("  (could not read Instagram post options; Buffer will use its default)", e)
+    return _ig_meta
+
+
+def create_post(channel_id, text, asset_kind, asset_id, platform):
+    due = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    inp = {"text": text, "channelId": channel_id, "schedulingType": "automatic", "mode": "customScheduled",
+           "dueAt": due, "assets": [{asset_kind: {"id": asset_id}}]}
+    if platform == "instagram" and asset_kind == "video":
+        meta = instagram_reel_metadata()
+        if meta:
+            inp["metadata"] = meta
+    q = """mutation($input: CreatePostInput!) { createPost(input: $input) {
+        __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }"""
+    res = gql(q, {"input": inp})["createPost"]
+    if res.get("__typename") != "PostActionSuccess":
+        raise RuntimeError(res.get("message") or json.dumps(res))
+    return res["post"]["id"]
+
+
+# ---------- what to post ----------
+def load(p, default=None):
+    fp = os.path.join(ROOT, p)
+    if not os.path.exists(fp):
+        return default
+    with open(fp, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def x_clip(src):
+    out = os.path.join(tempfile.mkdtemp(), os.path.splitext(os.path.basename(src))[0] + "-x.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-t", str(X_MAX_SECONDS),
+                    "-vf", "scale='min(1280,iw)':-2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out], check=True)
+    return out
+
+
+def jobs(today, now):
+    posts = load("social/posts.json")
+    site = {w["n"]: w for w in load("data.json")["weeks"]}
+    done = load("social/posted.json", {})
+    hh, mm = map(int, posts["post_time_wat"].split(":"))
+    for w in posts["weeks"]:
+        n = w["n"]
+        if ONLY_WEEK and str(n) != ONLY_WEEK:
+            continue
+        d = dt.date.fromisoformat(w["date"])
+        due = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=WAT)
+        # flyer: on its Tuesday from the posting time, or a few days late if a run was missed
+        if ONLY_WEEK or (due <= now and (today - d).days <= CATCH_UP_DAYS):
+            for p in PLATFORMS:
+                if f"wk{n}-flyer-{p}" not in done:
+                    yield f"wk{n}-flyer-{p}", p, w["flyer"][p], "image", os.path.join(ROOT, w["images"][p])
+        if not w["video"] or (due > now and not ONLY_WEEK):
+            continue
+        # recording: only once it is on the website, and never before its own flyer
+        rec = (site.get(n, {}).get("res") or {}).get("rec") or {}
+        if rec.get("file") and os.path.exists(os.path.join(ROOT, rec["file"])):
+            for p in PLATFORMS:
+                if f"wk{n}-video-{p}" not in done:
+                    yield f"wk{n}-video-{p}", p, w["recording"][p], "video", os.path.join(ROOT, rec["file"])
+        elif rec.get("url"):
+            for p in PLATFORMS:
+                if f"wk{n}-video-{p}" not in done:
+                    text = w["recording"][p].replace(CLIP_LINE, "Watch the full session.")
+                    if p != "instagram":
+                        text += f"\n\nRecording: {rec['url']}"
+                    yield f"wk{n}-video-{p}", p, text, "image", os.path.join(ROOT, w["images"][p])
+        elif d <= today:
+            log(f"Week {n}: video week, but its recording is not on the website yet, so the video is not posted.")
+
+
+def main():
+    now = dt.datetime.now(WAT)
+    today = now.date()
+    log(f"Mode: {MODE}. Now in Lagos: {now:%Y-%m-%d %H:%M}.")
+    if MODE != "dry-run" and not KEY:
+        sys.exit("BUFFER_API_KEY secret is not set. Add it under Settings > Secrets and variables > Actions.")
+    org = chs = None
+    if MODE in ("check", "live"):
+        org = organization_id()
+        chs = channels(org)
+        for p in PLATFORMS:
+            c = chs.get(p)
+            log(f"  {p:9} -> " + (f"{c['name']} ({c['id']})" + (" [queue paused]" if c.get("isQueuePaused") else "")
+                                  if c else "NOT CONNECTED in Buffer"))
+        if MODE == "check":
+            return
+    todo = list(jobs(today, now))
+    if not todo:
+        log("Nothing to post now.")
+        return
+    done = load("social/posted.json", {})
+    failed = 0
+    for key, p, text, kind, path in todo:
+        log(f"\n== {key} ({kind}: {os.path.relpath(path, ROOT)})\n{text}\n")
+        if MODE != "live":
+            continue
+        if p not in chs:
+            log(f"  skipped: no {p} channel connected in Buffer")
+            failed += 1
+            continue
+        try:
+            f = x_clip(path) if (p == "x" and kind == "video") else path
+            asset = upload_file(org, f)
+            pid = create_post(chs[p]["id"], text, kind, asset, p)
+            done[key] = {"post": pid, "at": dt.datetime.now(WAT).isoformat(timespec="minutes")}
+            with open(os.path.join(ROOT, "social/posted.json"), "w") as fh:
+                json.dump(done, fh, indent=1, sort_keys=True)
+            log(f"  sent to Buffer (post {pid}); it goes out in about 3 minutes")
+        except Exception as e:
+            failed += 1
+            log(f"  FAILED: {e}")
+    if failed:
+        sys.exit(f"{failed} post(s) failed; see above. They are retried on the next run.")
+
+
+if __name__ == "__main__":
+    main()

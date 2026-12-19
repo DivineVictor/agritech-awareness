@@ -1,0 +1,56 @@
+name: Post to social media
+
+# Posts each Tuesday's flyer, and each video session once its recording is on the
+# website, to LinkedIn, X and Instagram through Buffer. See SOCIAL.md.
+on:
+  schedule:
+    - cron: "0 8 * * 2"      # Tuesdays 08:00 UTC = 09:00 Lagos
+    - cron: "0 14 * * 2"     # second try on Tuesdays, in case the first run was late or failed
+  push:
+    branches: [main]
+    paths: ["data.json", "video/**"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (show only), check (list Buffer channels) or live (post)"
+        type: choice
+        options: [dry-run, check, live]
+        default: dry-run
+      week:
+        description: "Optional: only this week number (posts it even if its date has passed)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Post through Buffer
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          # Automatic runs only post once the repository variable POSTING_ENABLED is "true".
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (vars.POSTING_ENABLED == 'true' && 'live' || 'dry-run') }}
+          WEEK: ${{ inputs.week }}
+          BUFFER_LINKEDIN_CHANNEL_ID: ${{ vars.BUFFER_LINKEDIN_CHANNEL_ID }}
+          BUFFER_X_CHANNEL_ID: ${{ vars.BUFFER_X_CHANNEL_ID }}
+          BUFFER_INSTAGRAM_CHANNEL_ID: ${{ vars.BUFFER_INSTAGRAM_CHANNEL_ID }}
+        run: python3 scripts/social_post.py
+      - name: Save the posting log
+        if: always()
+        run: |
+          if ! git diff --quiet -- social/posted.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+            git add social/posted.json
+            git commit -m "Log social posts"
+            git pull --rebase -q && git push -q
+          fi
