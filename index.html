@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agritech Awareness 2027</title>
+<meta name="claude:search" content="A dark, cinematic, animated poster-style website for a year-long agricultural technology awareness series. Visitors browse the twelve monthly themes, a 52-week calendar of Tuesday posts and 10-minute video sessions, a gallery of flyers, the facilitator profile and free online sessions for universities. Black background, black-and-white imagery and a single red accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f2f2f2;--mute:#a3a3a3;--line:#262626;--panel:#0d0d0d;--red:#e3121b;--serif:"Source Serif 4",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;margin:0}
+h2{font-size:clamp(32px,5vw,48px)}
+h3{font-size:20px}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:88px 0;border-top:1px solid var(--line)}
+.lead{color:var(--mute);max-width:62ch;margin-top:14px;font-size:17px}
+.red{color:var(--red)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:600;font-size:18px;flex:none}
+.brand svg{width:34px;height:34px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;color:var(--mute);font-size:14px;padding:12px 10px}
+nav a:hover{color:var(--ink)}
+@media(max-width:820px){.brand span{display:none}}
+
+/* hero */
+.hero{position:relative;border:0;padding:0}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;height:min(60vh,600px)}
+.panels div{background-size:cover;background-position:center top}
+@media(max-width:600px){.panels{height:44svh}.panels div{background-position:center}}
+.hero-text{text-align:center;padding:24px 20px 56px;margin-top:-40px;position:relative;background:linear-gradient(transparent,#000 90px)}
+.hero-text svg{width:68px;height:68px;margin:0 auto 18px}
+.hero h1{font-family:Inter,sans-serif;font-weight:500;letter-spacing:.32em;font-size:clamp(28px,6vw,64px);text-indent:.32em}
+.sub{color:var(--red);letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin-top:14px}
+.hero p.intro{max-width:58ch;margin:22px auto 0;color:var(--mute);font-size:17px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border:1px solid var(--ink);text-decoration:none;font-weight:500;font-size:15px;background:none}
+.btn.solid{background:var(--red);border-color:var(--red)}
+.btn:hover{border-color:var(--red)}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:48px;border-top:1px solid var(--line)}
+.facts div{padding:22px 18px 0 0}
+.facts b{display:block;font-family:var(--serif);font-size:clamp(36px,5vw,56px);font-weight:600;line-height:1}
+.facts b.red{color:var(--red)}
+.facts span{color:var(--mute);font-size:14px}
+@media(max-width:640px){.facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}}
+
+.aims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:36px}
+.aims div{background:#000;padding:28px}
+.aims b{font-family:var(--serif);font-size:44px;color:var(--red);line-height:1}
+.aims h3{font-size:28px;margin:10px 0 8px}
+.aims p{color:var(--mute);max-width:52ch}
+@media(max-width:700px){.aims{grid-template-columns:1fr}}
+/* themes */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.theme{background:#000;padding:22px;display:flex;flex-direction:column;gap:8px;text-align:left;border:0;min-height:150px}
+.theme:hover,.theme[aria-pressed=true]{background:var(--panel)}
+.theme small{color:var(--mute);font-size:13px}
+.theme h3{font-size:21px}
+.theme .now{color:var(--red);font-size:13px;margin-top:auto}
+
+/* calendar */
+.cal-head{display:flex;flex-wrap:wrap;align-items:end;gap:20px;justify-content:space-between}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-top:28px;padding-bottom:6px}
+.filters button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);background:none;color:var(--mute);font-size:14px}
+.filters button[aria-pressed=true]{border-color:var(--red);color:var(--ink)}
+.weeks{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--line)}
+.weeks li{display:grid;grid-template-columns:64px 110px minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.weeks .n{font-family:var(--serif);font-size:22px;color:var(--mute)}
+.weeks .d{color:var(--mute);font-size:14px}
+.weeks h3{font-size:19px}
+.weeks p{color:var(--mute);font-size:15px;margin-top:4px}
+.tag{font-size:12px;border:1px solid var(--line);padding:3px 8px;white-space:nowrap;color:var(--mute)}
+.tag.v{border-color:var(--red);color:var(--ink)}
+.weeks li.next{background:linear-gradient(90deg,rgba(227,18,27,.12),transparent 60%)}
+@media(max-width:640px){.weeks li{grid-template-columns:44px minmax(0,1fr);gap:4px 12px}.weeks .d{grid-column:2}.weeks .t{grid-column:2}.weeks .tag{grid-column:2;justify-self:start}.weeks .n{grid-row:1/4}}
+
+.weeks li.tent{border-left:2px solid var(--red);border-right:2px solid var(--red);padding-inline:16px}
+.weeks li.tent-last{border-bottom:2px solid var(--red)}
+.weeks li.tent-head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;border:2px solid var(--red);border-bottom:1px solid var(--line);background:rgba(227,18,27,.1);margin-top:24px;padding:14px 16px}
+.weeks li.tent-head b{font-family:var(--serif);font-size:20px;color:var(--red)}
+.weeks li.tent-head span{color:var(--ink);font-size:14px}
+.theme.tent{box-shadow:inset 0 0 0 2px var(--red)}
+.social{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.social a{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:1px solid #333;text-decoration:none;font-size:15px}
+.social a:hover{border-color:var(--red)}
+.social svg{width:20px;height:20px;fill:currentColor}
+.social small{color:var(--mute);font-size:12px}
+.people{display:grid;gap:64px;margin-top:40px}
+.person{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.person h3{margin-top:0!important}
+.person img{width:100%;aspect-ratio:1/1.05;object-fit:cover;object-position:center top;filter:grayscale(1) contrast(.95)}
+.person h3{font-size:clamp(26px,3vw,34px);margin-top:22px}
+.person .role{color:var(--red);letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin-top:10px}
+.person .bio{color:var(--mute);margin-top:12px}
+.social.sm a{min-height:44px;font-size:14px;padding:0 14px}
+.social a[aria-disabled]{opacity:.5;cursor:default}
+.social a[aria-disabled]:hover{border-color:#333}
+@media(max-width:760px){.person{grid-template-columns:1fr;gap:0}.person h3{margin-top:22px!important}}
+.dji{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
+.dji-art{overflow:hidden}
+.dji-art .player{aspect-ratio:16/9}
+.dji-art img{width:100%;height:100%;object-fit:cover}
+.kicker{color:var(--red);letter-spacing:.14em;text-transform:uppercase;font-size:13px;display:block;margin-bottom:12px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);color:#d6d6d6}
+.steps li::before{content:counter(s);font-family:var(--serif);font-size:22px;color:var(--red)}
+@media(max-width:820px){.dji{grid-template-columns:1fr}}
+textarea{font:inherit;font-size:16px;padding:10px 12px;background:#0d0d0d;color:var(--ink);border:1px solid #333;width:100%;resize:vertical}
+.rate{border:0;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.rate legend{font-size:14px;color:var(--mute);margin-bottom:8px;padding:0}
+.rate label{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;border:1px solid #333;cursor:pointer;color:var(--ink)}
+.rate input{position:absolute;opacity:0;pointer-events:none}
+.rate label:has(input:checked){border-color:var(--red);background:rgba(227,18,27,.15)}
+.rate label:has(input:focus-visible){outline:2px solid var(--red)}
+.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.strip.deck button{flex:0 0 78%}
+.strip.deck img{aspect-ratio:16/9}
+.plan p,.plan li{color:#d6d6d6}.plan h4{font-family:var(--serif);font-size:18px;margin:16px 0 6px}
+.ptab{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:15px}
+.ptab th{text-align:left;color:var(--red);font-weight:500;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ptab td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:#d6d6d6}
+.ptab td:first-child{white-space:nowrap;color:var(--ink);width:90px}
+.cal-head .links{display:flex;flex-wrap:wrap;gap:10px}
+.cal-head .links a,.cal-head .links button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #333;text-decoration:none;font-size:15px;background:none}
+.cal-head .links a:hover,.cal-head .links button:hover{border-color:var(--red)}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:36px}
+.gal button{border:0;padding:0;background:none;text-align:left}
+.gal img{aspect-ratio:1;object-fit:cover;width:100%;background:#111;transition:transform .2s}
+.gal button:hover img{transform:scale(1.02)}
+@media(prefers-reduced-motion:reduce){.gal img{transition:none}}
+.gal span{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.gal span b{color:var(--ink);font-weight:500}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+
+/* video */
+.video-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start;margin-top:36px}
+.vlist{list-style:none;margin:0;padding:0}
+.vlist li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.vlist li b{font-family:var(--serif);font-weight:600;font-size:18px}
+.vlist li span{color:var(--mute);font-size:14px;flex:none;width:92px}
+@media(max-width:820px){.video-grid{grid-template-columns:1fr}}
+
+/* facilitator */
+.fac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center}
+.fac img{width:100%;filter:grayscale(1) contrast(.95)}
+.fac .role{color:var(--red);letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin-top:12px}
+.fac ul{margin:24px 0 0;padding-left:18px;color:var(--mute)}
+.fac li{margin:6px 0}
+@media(max-width:820px){.fac{grid-template-columns:1fr;gap:32px}.fac img{max-width:440px;margin:0 auto}}
+
+/* outreach */
+.unis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+.uni{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+.uni button{border:0;padding:0;background:none}
+.uni img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.uni div{padding:16px}
+.uni h3{font-size:22px}
+.uni p{color:var(--mute);font-size:14px;margin-top:6px}
+@media(max-width:900px){.unis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.session{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:28px;padding:22px;border-left:3px solid var(--red);background:var(--panel)}
+.session div span{display:block;font-size:13px;color:var(--mute)}
+.session div b{font-family:var(--serif);font-size:19px;font-weight:600}
+
+/* follow */
+.follow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+form{display:grid;gap:12px;margin-top:8px}
+label{font-size:14px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;min-height:48px;padding:10px 12px;background:#0d0d0d;color:var(--ink);border:1px solid #333;width:100%}
+.ok{color:var(--ink);border-left:3px solid var(--red);padding:10px 14px;background:var(--panel);display:none}
+@media(max-width:820px){.follow{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+
+/* lightbox */
+dialog{border:0;padding:0;background:#000;color:var(--ink);max-width:min(92vw,900px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.9)}
+dialog img{width:100%;max-height:78vh;object-fit:contain}
+dialog .bar{display:flex;gap:8px;align-items:center;padding:12px}
+dialog .bar p{flex:1;font-size:15px}
+dialog .bar button{min-width:44px;min-height:44px;border:1px solid #333;background:none}
+
+/* cinematic motion */
+.grain{position:fixed;inset:-50%;z-index:50;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-2%,4%)}80%{transform:translate(5%,1%)}100%{transform:translate(0,0)}}
+.vignette{position:fixed;inset:0;z-index:49;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
+.lbx{position:fixed;left:0;right:0;height:12vh;background:#000;z-index:60;pointer-events:none;transition:transform 1.6s cubic-bezier(.7,0,.2,1) .9s}
+.lbx.t{top:0}.lbx.b{bottom:0}
+.go .lbx.t{transform:translateY(-100%)}.go .lbx.b{transform:translateY(100%)}
+.panels{overflow:hidden}
+.panels div{transform:scale(1.25) translateY(var(--py,0px));opacity:0;transition:opacity 1.4s ease,transform 2.6s cubic-bezier(.2,.7,.1,1)}
+.go .panels div{opacity:1;transform:scale(1.06) translateY(var(--py,0px))}
+.go .panels div:nth-child(1){transition-delay:.3s}.go .panels div:nth-child(2){transition-delay:.6s}.go .panels div:nth-child(3){transition-delay:.9s}
+.panels div::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(227,18,27,.0));}
+.panels div{position:relative;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:50% 0%}to{background-position:50% 30%}}
+.scan{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 18px var(--red);opacity:.0;animation:scan 7s 2.4s ease-in-out infinite;z-index:2}
+@keyframes scan{0%{top:0;opacity:0}8%{opacity:.8}60%{opacity:.8}70%{top:min(60vh,600px);opacity:0}100%{opacity:0}}
+.hero-text svg{opacity:0;transform:scale(.6) rotate(-30deg);transition:all 1.2s cubic-bezier(.2,.8,.2,1) 1.6s}
+.go .hero-text svg{opacity:1;transform:none}
+.hero-text svg{filter:drop-shadow(0 0 0 transparent)}
+.go .hero-text svg{animation:pulse 3.5s 3s ease-in-out infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 14px rgba(227,18,27,.75))}}
+.hero h1{opacity:0;letter-spacing:1em;filter:blur(10px);transition:opacity 1.6s ease 1.9s,letter-spacing 2.4s cubic-bezier(.2,.8,.2,1) 1.9s,filter 1.6s ease 1.9s}
+.go .hero h1{opacity:1;letter-spacing:.32em;filter:none}
+.hero .sub,.hero p.intro,.hero .cta{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1s ease}
+.go .hero .sub{opacity:1;transform:none;transition-delay:2.8s}
+.go .hero p.intro{opacity:1;transform:none;transition-delay:3.1s}
+.go .hero .cta{opacity:1;transform:none;transition-delay:3.4s}
+.js .rv{opacity:0;transform:translateY(40px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+.js section h2{clip-path:inset(0 100% 0 0);transition:clip-path 1.3s cubic-bezier(.7,0,.2,1)}
+.js section h2.in{clip-path:inset(0 0 0 0)}
+.facts b{font-variant-numeric:tabular-nums}
+.gal img{filter:grayscale(.6) brightness(.8);transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}
+.gal button:hover img,.gal button:focus-visible img{filter:none;transform:scale(1.04)}
+.gal button{overflow:hidden}
+.weeks li.tent-head{position:relative}
+.js .weeks li.tent-head{animation:redline 2.4s ease-in-out infinite alternate}
+@keyframes redline{from{box-shadow:0 0 0 rgba(227,18,27,0)}to{box-shadow:0 0 24px rgba(227,18,27,.45)}}
+.fac img{transition:transform 1.4s ease}
+.fac img.in{transform:scale(1.03)}
+dialog[open]{animation:zoomin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes zoomin{from{opacity:0;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){
+ .grain,.scan,.lbx{display:none}
+ .panels div,.hero-text svg,.hero h1,.hero .sub,.hero p.intro,.hero .cta,.js .rv,.js section h2{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important;animation:none!important}
+ .hero h1{letter-spacing:.32em!important}
+ .js .weeks li.tent-head,.go .hero-text svg,.panels div{animation:none}
+ dialog[open]{animation:none}
+}
+
+/* resource room */
+.room{max-width:none;width:100vw;height:100dvh;max-height:none;margin:0;background:#000;overflow:auto;overscroll-behavior:contain}
+.room::backdrop{background:#000}
+.room .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(0,0,0,.92);border-bottom:1px solid var(--line)}
+.room .top p{flex:1;color:var(--mute);font-size:14px}@media(max-width:600px){.room .top p{visibility:hidden;font-size:0}}
+.room .top button{min-height:44px;padding:0 16px;border:1px solid #333;background:none}
+.room .top button:hover{border-color:var(--red)}
+.rbody{max-width:1240px;margin:0 auto;padding:36px 20px 80px}
+.rhead small{color:var(--red);letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.rhead h2{margin:10px 0 8px}
+.rhead p{color:var(--mute);max-width:70ch}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:32px;align-items:start}
+@media(max-width:860px){.rgrid{grid-template-columns:1fr}}
+.rgrid > button{border:0;padding:0;background:none}
+.rgrid > button img{width:100%}
+.rsec{border-top:1px solid var(--line);padding:22px 0}
+.rsec:first-child{border-top:0;padding-top:0}
+.rsec h3{font-size:22px;margin-bottom:12px}
+.rsec h3 span{font-family:Inter,sans-serif;font-size:13px;color:var(--mute);font-weight:400;margin-left:8px}
+.player{aspect-ratio:16/9;background:#0b0b0b;border:1px solid #222;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden}
+.player video{width:100%;height:100%;background:#000}
+.player .wait{padding:20px;color:var(--mute);font-size:15px}
+.player .wait b{display:block;font-family:var(--serif);font-size:22px;color:var(--ink);margin:10px 0 4px}
+.player .ring{width:58px;height:58px;border-radius:50%;border:2px solid var(--red);display:grid;place-items:center;margin:0 auto}
+.player .ring::after{content:"";border-left:16px solid var(--red);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:5px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.strip button{flex:0 0 46%;scroll-snap-align:start;border:0;padding:0;background:none}
+.strip img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a,.links button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #333;text-decoration:none;font-size:15px;background:none}
+.links a:hover,.links button:hover{border-color:var(--red)}
+.cap p{margin:0 0 10px;color:#d6d6d6}
+.cap ul{margin:0 0 12px;padding-left:20px;color:#d6d6d6}
+.cap li{margin:4px 0}
+.small{font-size:13px;color:var(--mute);margin-top:10px}
+.open-hint{display:inline-block;font-size:12px;color:var(--red);margin-top:2px}
+.weeks li.has{cursor:pointer}
+.weeks li.has:hover h3{color:var(--red)}
+.vlist li{cursor:pointer}
+.vlist li:hover b{color:var(--red)}
+.vlist li button{all:unset;cursor:pointer;display:flex;gap:16px;align-items:baseline;width:100%}
+.vlist li button:focus-visible{outline:2px solid var(--red)}
+.uni .more{margin-top:12px;min-height:44px;padding:0 14px;border:1px solid #333;background:none;font-size:14px}
+.uni .more:hover{border-color:var(--red)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 200 200"><g fill="none" stroke-linecap="round"><line x1="58" y1="58" x2="142" y2="142" stroke="#F2F2F2" stroke-width="7"/><line x1="142" y1="58" x2="58" y2="142" stroke="#F2F2F2" stroke-width="7"/><circle cx="52" cy="52" r="26" stroke="#F2F2F2" stroke-width="4"/><circle cx="148" cy="52" r="26" stroke="#F2F2F2" stroke-width="4"/><circle cx="52" cy="148" r="26" stroke="#F2F2F2" stroke-width="4"/><circle cx="148" cy="148" r="26" stroke="#F2F2F2" stroke-width="4"/><path d="M100 132 C70 120 66 88 100 64 C134 88 130 120 100 132Z" fill="#E3121B"/><path d="M100 128 V78" stroke="#000" stroke-width="3"/></g></symbol><symbol id="i-li" viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></symbol><symbol id="i-ig" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.2 2.2 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.1 3.6 2.2 5.7 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.1 5.7-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.1-3.6-2.2-5.7-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.6.1 3.9 1.4 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.6-1.4 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.6-.1-3.9-1.4-4-4-.1-1-.1-1.3-.1-4s0-3 .1-4c.1-2.6 1.4-3.9 4-4 1-.1 1.3-.1 4-.1z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M17.8 3H21l-7 8 8.2 10h-6.4l-5-6.2L5 21H1.8l7.5-8.6L1.4 3H8l4.5 5.7zm-1.1 16.2h1.8L7.4 4.7H5.5z"/></symbol></svg>
+
+<div class="grain" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div class="lbx t" aria-hidden="true"></div><div class="lbx b" aria-hidden="true"></div>
+<header><div class="wrap">
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Agritech Awareness</span></a>
+  <nav aria-label="Sections"><a href="#themes">Themes</a><a href="#calendar">Calendar</a><a href="#flyers">Flyers</a><a href="#videos">Video sessions</a><a href="#dji">DJI session</a><a href="#facilitator">Facilitators</a><a href="#universities">Universities</a><a href="#follow">Follow</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+  <div class="panels" aria-hidden="true" style="position:relative"><span class="scan"></span>
+    <div style="background-image:url(img/hero0.jpg)"></div>
+    <div style="background-image:url(img/hero1.jpg)"></div>
+    <div style="background-image:url(img/hero2.jpg)"></div>
+  </div>
+  <div class="hero-text">
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    <h1>AGRITECH 2027</h1>
+    <p class="sub">A year of agricultural technology, one week at a time</p>
+    <p class="intro">Drones, sensors, satellites, crop models, machine learning and robots, explained in plain words for the public, students, graduates and agricultural practitioners in Nigeria. A new post every Tuesday, with free 10-minute video sessions along the way.</p>
+    <div class="cta"><a class="btn solid" href="#calendar">See the 2027 calendar</a><a class="btn" href="#universities">Free university sessions</a></div>
+  </div>
+</section>
+
+<section id="about"><div class="wrap">
+  <h2>Why this series</h2>
+  <p class="lead">Agritech Awareness has two aims, and only two. Each month of 2027 takes one technology and follows it from the basics to a working example on a Nigerian farm. Every week brings a flyer, a long post and a carousel you can share, or a short video session with the facilitator.</p>
+  <div class="aims">
+    <div><b>1</b><h3>Growth</h3><p>An accountability journey: a public, week-by-week commitment to keep learning, building and growing in agricultural technology.</p></div>
+    <div><b>2</b><h3>Awareness</h3><p>Showing the public, undergraduates, graduates and agricultural practitioners how far agricultural technology has come and what it makes possible, and opening it up to everyone so farming moves beyond the old traditional ways.</p></div>
+  </div>
+  <div class="facts">
+    <div><b>52</b><span>weekly posts, every Tuesday</span></div>
+    <div><b>12</b><span>monthly themes</span></div>
+    <div><b class="red" id="vcount">12</b><span>10-minute video sessions</span></div>
+    <div><b>4</b><span>universities invited</span></div>
+  </div>
+</div></section>
+
+<section id="themes"><div class="wrap">
+  <h2>Twelve themes, one year</h2>
+  <p class="lead">Pick a month to see its weeks in the calendar. August to December, outlined in red, is still under review.</p>
+  <div class="themes" id="themeGrid"></div>
+</div></section>
+
+<section id="calendar"><div class="wrap">
+  <div class="cal-head"><div><h2>2027 calendar</h2><p class="lead">Posts go out every Tuesday from 5 January. Red tags are video sessions. August to December, inside the red line, is still under review.</p></div>
+  <div class="links"><button id="calView">View the printed calendar</button><a href="calendar/agritech-awareness-2027-calendar.pdf" target="_blank" rel="noopener">Open the calendar PDF</a></div></div>
+  <div class="filters" id="filters" role="group" aria-label="Filter by month"></div>
+  <ul class="weeks" id="weeks"></ul>
+</div></section>
+
+<section id="flyers"><div class="wrap">
+  <h2>Flyers</h2>
+  <p class="lead">Every week's flyer, ready to view and share. Open one to see its long post, carousel, post text and, for video weeks, the recorded session and slides.</p>
+  <div class="gal" id="gallery"></div>
+  <p class="note" id="galNote"></p>
+</div></section>
+
+<section id="videos"><div class="wrap">
+  <h2>10-minute video sessions</h2>
+  <p class="lead">Short, focused sessions hosted by the facilitators. Each one comes with its slides, a PDF and a session plan and takes one idea from the month's theme further.</p>
+  <div class="video-grid">
+    <ul class="vlist" id="vlist"></ul>
+    <button id="vfeature" style="border:0;padding:0;background:none" aria-label="Open video flyer"><img src="img/f/wk10.jpg" alt="Video session flyer: NDVI explained, 9 March 2027"></button>
+  </div>
+</div></section>
+
+<section id="dji"><div class="wrap dji">
+  <div class="dji-art" id="djiPlayer"></div>
+  <div>
+    <small class="kicker">Video session · hands-on</small>
+    <h2>DJI refresher course: setting up the Agras T50</h2>
+    <p class="lead">A video of Divine Victor and Adeoye Moses assembling a DJI Agras T50 spraying drone and connecting it to a DJI inverter generator, step by step, from unboxing to ready-to-fly.</p>
+    <div class="session">
+      <div><span>Hosts</span><b>Divine Victor · Adeoye Moses</b></div>
+      <div><span>Equipment</span><b>DJI Agras T50 · DJI D12000iEP generator</b></div>
+      <div><span>Format</span><b>Video</b></div>
+    </div>
+    <div class="cta" style="justify-content:flex-start"><button class="btn solid" id="djiOpen">Watch and see the steps</button></div>
+  </div>
+</div></section>
+
+<section id="facilitator"><div class="wrap">
+  <h2>The facilitators</h2>
+  <p class="lead">Two facilitators lead Agritech Awareness: the weekly posts, the video sessions and the university talks. Follow them for each new session.</p>
+  <div class="people">
+    <article class="person">
+      <img src="img/facilitator.jpg" alt="Portrait of Divine Victor"><div>
+      <h3>Divine Victor</h3>
+      <p class="role">Agricultural Engineer · Facilitator</p>
+      <div class="social sm">
+        <a href="https://www.linkedin.com/in/divineebomah" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-li"/></svg>LinkedIn</a>
+        <a href="https://x.com/DivineEbomah" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-x"/></svg>X <small>@DivineEbomah</small></a>
+        <a href="https://www.instagram.com/d_vic_thor/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg>Instagram <small>@d_vic_thor</small></a>
+      </div>
+    </div></article>
+    <article class="person">
+      <img src="img/facilitator-moses.jpg" alt="Portrait of Adeoye Moses"><div>
+      <h3>Adeoye Moses</h3>
+      <p class="role">Agricultural Engineer · Facilitator</p>
+      <div class="social sm">
+        <a href="https://www.linkedin.com/in/adeoye-moses/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-li"/></svg>LinkedIn</a>
+        <a href="https://www.instagram.com/mosesadeoye_/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg>Instagram <small>@mosesadeoye_</small></a>
+        <a href="https://x.com/mosesadeoye_" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-x"/></svg>X <small>@mosesadeoye_</small></a>
+      </div>
+    </div></article>
+  </div>
+</div></section>
+
+<section id="universities"><div class="wrap">
+  <h2>Free sessions for universities</h2>
+  <p class="lead">An online introduction to agricultural technology for students in agricultural engineering departments, held on Zoom.</p>
+  <div class="session">
+    <div><span>Session</span><b>Farming goes digital: an introduction to agricultural technology</b></div>
+    <div><span>Length</span><b>27 minutes</b></div>
+    <div><span>Where</span><b>Zoom</b></div>
+    <div><span>Cost</span><b>Free</b></div>
+  </div>
+  <div class="unis" id="unis"></div>
+  <p class="note">Dates and Zoom links will be shared with each department. Department names are still to be confirmed against each university's own site.</p>
+</div></section>
+
+<section id="follow"><div class="wrap follow">
+  <div>
+    <h2>Stay in touch and tell us what you think</h2>
+    <p class="lead">A new post lands every Tuesday. Leave your details to hear about video sessions and university talks, and use the same form to send feedback: what helped, what was unclear, and what you want covered next.</p>
+    <div class="social">
+      <a href="#follow" data-soc aria-label="LinkedIn profile, link coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>LinkedIn <small>coming soon</small></a>
+      <a href="#follow" data-soc aria-label="Instagram profile, link coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.2 2.2 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.1 3.6 2.2 5.7 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.1 5.7-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.1-3.6-2.2-5.7-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.6.1 3.9 1.4 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.6-1.4 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.6-.1-3.9-1.4-4-4-.1-1-.1-1.3-.1-4s0-3 .1-4c.1-2.6 1.4-3.9 4-4 1-.1 1.3-.1 4-.1z"/></svg>Instagram <small>coming soon</small></a>
+      <a href="#follow" data-soc aria-label="X profile, link coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3H21l-7 8 8.2 10h-6.4l-5-6.2L5 21H1.8l7.5-8.6L1.4 3H8l4.5 5.7zm-1.1 16.2h1.8L7.4 4.7H5.5z"/></svg>X <small>coming soon</small></a>
+    </div>
+    <p class="note">Profile links will be added once the accounts are ready.</p>
+  </div>
+  <div>
+    <form id="signup" name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="feedback"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+      <label for="fname">Name</label><input id="fname" name="name" autocomplete="name" required>
+      <label for="femail">Email</label><input id="femail" name="email" type="email" autocomplete="email" required>
+      <label for="frole">I am a</label>
+      <select id="frole" name="role"><option>Student</option><option>Researcher</option><option>Agricultural professional</option><option>Farmer</option><option>Other</option></select>
+      <label for="fabout">Your feedback is about</label>
+      <select id="fabout" name="about"><option>The series in general</option><option>A weekly flyer or post</option><option>A video session</option><option>The DJI T50 session</option><option>A university session</option><option>An idea for a future topic</option></select>
+      <label for="fmsg">Feedback or questions (optional)</label>
+      <textarea id="fmsg" name="message" rows="5" placeholder="What did you find useful? What should we explain better or cover next?"></textarea>
+      <fieldset class="rate"><legend>How useful has the series been so far? (optional)</legend>
+        <label><input type="radio" name="rating" id="fr1" value="1">1</label><label><input type="radio" name="rating" id="fr2" value="2">2</label><label><input type="radio" name="rating" id="fr3" value="3">3</label><label><input type="radio" name="rating" id="fr4" value="4">4</label><label><input type="radio" name="rating" id="fr5" value="5">5</label>
+      </fieldset>
+      <label class="chk"><input type="checkbox" id="fkeep" name="keep_posted" checked> Keep me posted about new posts and sessions</label>
+      <button class="btn solid" type="submit">Send</button>
+      <p class="ok" id="ok" role="status"></p>
+    </form>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Agritech Awareness</span></a>
+  <p>© 2027 Agritech Awareness · Facilitated by Divine Victor and Adeoye Moses · LinkedIn, Instagram and X coming soon</p>
+</div></footer>
+
+<dialog id="room" class="room" aria-label="Resources">
+  <div class="top"><button id="rBack">← Back to site</button><p id="rCrumb"></p><button id="rPrev" aria-label="Previous">‹ Prev</button><button id="rNext" aria-label="Next">Next ›</button></div>
+  <div class="rbody" id="rBody"></div>
+</dialog>
+<dialog id="lb" aria-label="Flyer">
+  <img id="lbImg" alt="">
+  <div class="bar"><button id="prev" aria-label="Previous">‹</button><p id="lbCap"></p><button id="next" aria-label="Next">›</button><button id="close" aria-label="Close">✕</button></div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${d} ${MONTHS[m-1].slice(0,3)}`};
+let W=[],T=[],month=0,shots=[],cur=0;
+
+const today=new Date();const todayIso=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+function themes(){
+  $('themeGrid').innerHTML=T.map((t,i)=>{
+    const ws=W.filter(w=>w.m===i+1),v=ws.filter(w=>w.video).length;
+    return `<button class="theme${i>=7?' tent':''}" data-m="${i+1}" aria-pressed="${month===i+1}"><small>${MONTHS[i]}${i>=7?' · under review':''}</small><h3>${esc(t)}</h3><span class="now">${ws.length} weeks${v?` · ${v} video`:''}</span></button>`}).join('');
+}
+function filters(){
+  $('filters').innerHTML=['All year',...MONTHS].map((m,i)=>`<button data-m="${i}" aria-pressed="${month===i}">${m}</button>`).join('');
+}
+function weeks(){
+  const next=W.find(w=>w.date>=todayIso);
+  const list=month?W.filter(w=>w.m===month):W;
+  const firstT=list.find(w=>w.m>=8),lastT=[...list].reverse().find(w=>w.m>=8);
+  $('weeks').innerHTML=list.map(w=>`${w===firstT?'<li class="tent-head" aria-hidden="false"><b>August to December</b><span>Under review: these weeks may still change.</span></li>':''}<li class="${next&&w.n===next.n?'next':''}${w.m>=8?' tent':''}${w===lastT?' tent-last':''}${w.res&&w.res.flyer?' has':''}" data-n="${w.n}" ${w.res&&w.res.flyer?'tabindex="0" role="button"':''}><span class="n">${w.n}</span><span class="d">Tue ${fmt(w.date)}</span><div class="t"><h3>${esc(w.title)}</h3><p>${esc(w.desc)}</p></div><span class="tag ${w.video?'v':''}">${w.video?'Video session':'Flyer + carousel'}</span>${w.res&&w.res.flyer?'':''}</li>`).join('');
+}
+function gallery(){
+  shots=W.filter(w=>w.img).map(w=>({src:w.img,cap:`Week ${w.n} · ${fmt(w.date)} · ${w.title}`,n:w.n}));
+  $('gallery').innerHTML=shots.map((s,i)=>`<button data-i="${i}"><img loading="lazy" src="${s.src}" alt="${esc(s.cap)}"><span><b>${esc(W[s.n-1].title)}</b><br>Week ${s.n} · ${fmt(W[s.n-1].date)}<br><em class="open-hint">Open resources${W[s.n-1].video?' and video':''} →</em></span></button>`).join('');
+  const last=shots[shots.length-1];
+  $('galNote').textContent=`Flyers for weeks 1 to ${last.n} are ready. The rest of the year is added month by month.`;
+}
+function videos(){
+  const v=W.filter(w=>w.video);$('vcount').textContent=v.length;
+  $('vlist').innerHTML=v.map(w=>`<li><button data-n="${w.n}"><span>Tue ${fmt(w.date)}</span><b>${esc(w.title)}</b></button></li>`).join('');
+}
+const UNIS=[['oou','OOU','Olabisi Onabanjo University','Agricultural Engineering'],['oau','OAU','Obafemi Awolowo University','Agricultural and Environmental Engineering'],['ui','UI','University of Ibadan','Agricultural and Environmental Engineering'],['funaab','FUNAAB','Federal University of Agriculture, Abeokuta','Agricultural and Bio-Resources Engineering']];
+function unis(){
+  $('unis').innerHTML=UNIS.map(u=>`<article class="uni"><button data-src="img/outreach-${u[0]}.jpg" data-cap="${esc(u[1])} session flyer"><img loading="lazy" src="img/outreach-${u[0]}.jpg" alt="${esc(u[1])} session flyer"></button><div><h3>${u[1]}</h3><p>${esc(u[2])}<br>Dept of ${esc(u[3])}</p><button class="more" data-u="${u[0]}">Resources and recording →</button></div></article>`).join('');
+}
+function setMonth(m){month=m;themes();filters();weeks();if(typeof reveal==='function')reveal()}
+
+const lb=$('lb');
+function open(list,i){shots._view=list;cur=i;show();if(!lb.open)lb.showModal()}
+function show(){const s=shots._view[cur];$('lbImg').src=s.src;$('lbImg').alt=s.cap;$('lbCap').textContent=s.cap;const one=shots._view.length<2;$('prev').hidden=one;$('next').hidden=one}
+function step(d){const L=shots._view.length;cur=(cur+d+L)%L;show()}
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));$('close').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+
+$('themeGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMonth(+b.dataset.m);$('calendar').scrollIntoView()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMonth(+b.dataset.m)});
+$('gallery').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('week-'+shots[+b.dataset.i].n)});
+$('weeks').addEventListener('click',e=>{const li=e.target.closest('li.has');if(li)go('week-'+li.dataset.n)});
+$('weeks').addEventListener('keydown',e=>{const li=e.target.closest('li.has');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('week-'+li.dataset.n)}});
+$('vlist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('week-'+b.dataset.n)});
+$('unis').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('uni-'+(b.dataset.u||b.dataset.src.match(/outreach-(\w+)/)[1]))});
+$('vfeature').addEventListener('click',()=>go('week-10'));
+$('signup').addEventListener('submit',e=>{e.preventDefault();const f=e.target,ok=$('ok'),b=f.querySelector('button[type=submit]'),done=m=>{ok.textContent=m;ok.style.display='block'};if(/claude|localhost|127\.0/.test(location.hostname)||location.protocol=='file:'){done("Thank you. In this preview your message isn't saved yet. It will be once the site goes live.");f.reset();return}b.disabled=true;fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()}).then(r=>{if(!r.ok)throw 0;done('Thank you. Your message has been received.');f.reset()}).catch(()=>done('Sorry, your message could not be sent. Please try again.')).finally(()=>b.disabled=false)});
+
+addEventListener('claude:export',e=>e.detail.setRows('#weeks',W.map(w=>({Week:w.n,Date:w.date,Title:w.title,About:w.desc,Format:w.video?'Video session':'Flyer + carousel'}))));
+
+
+document.documentElement.classList.add('js');
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('go')));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);if(e.target.dataset.count)countUp(e.target)}}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+function watch(sel,stagger){document.querySelectorAll(sel).forEach((el,i)=>{if(el.dataset.w)return;el.dataset.w=1;if(!el.matches('h2'))el.classList.add('rv');if(stagger)el.style.setProperty('--d',(i%6)*0.08+'s');io.observe(el)})}
+function countUp(el){const to=+el.dataset.count;if(RM){el.textContent=to;return}let t0;const f=t=>{t0??=t;const p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+document.querySelectorAll('.facts b').forEach(b=>{b.dataset.count=b.textContent;b.textContent='0';io.observe(b)});
+function reveal(){watch('section h2');watch('.lead,.aims div,.facts div,.session,.person,.dji-art,.video-grid>*,.follow>div',true);watch('.theme,.gal button,.uni,.weeks li,.vlist li',true)}
+reveal();
+const py=document.querySelectorAll('.panels div');
+if(!RM)addEventListener('scroll',()=>{const y=scrollY;if(y<900)py.forEach((d,i)=>d.style.setProperty('--py',(y*(0.12+i*0.06))+'px'))},{passive:true});
+
+/* ---- resource rooms ---- */
+const room=$('room');
+const ROUTE=/^(week-\d+|uni-(oou|oau|ui|funaab)|session-dji)$/;
+const DJI_REC=null;
+const UNI_DECK={"slides": ["decks/uni-01.jpg", "decks/uni-02.jpg", "decks/uni-03.jpg", "decks/uni-04.jpg", "decks/uni-05.jpg", "decks/uni-06.jpg", "decks/uni-07.jpg", "decks/uni-08.jpg", "decks/uni-09.jpg", "decks/uni-10.jpg", "decks/uni-11.jpg", "decks/uni-12.jpg"], "pdf": "decks/uni.pdf"};
+// Recordings: put a file in video/ (MP4, WebM, MOV) and set rec:{file:'video/name.mp4'},
+// or a hosted link (YouTube, Vimeo, Google Drive, Facebook...) as rec:{url:'https://...'}.
+const UNI_REC={oou:null,oau:null,ui:null,funaab:null};
+function go(id){if(location.hash==='#'+id)route();else location.hash=id}
+function player(rec,label,t){
+  if(rec&&rec.file){const ext=rec.file.split('.').pop().toLowerCase();const type={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg'}[ext]||'';
+    return `<div class="player"><video controls playsinline preload="metadata" ${rec.poster?`poster="${esc(rec.poster)}"`:''}><source src="${esc(rec.file)}" ${type?`type="${type}"`:''}>Your browser cannot play this video. <a href="${esc(rec.file)}">Open the file</a>.</video></div>`}
+  if(rec&&rec.url)return `<div class="player"><div class="wait"><a class="ring" href="${esc(rec.url)}" target="_blank" rel="noopener" aria-label="Watch the recording"></a><b>Watch the recording</b><a href="${esc(rec.url)}" target="_blank" rel="noopener">Opens in a new tab</a></div></div>`;
+  return `<div class="player"><div class="wait"><span class="ring" aria-hidden="true"></span><b>${t||'Recording coming soon'}</b>${esc(label)}</div></div>`}
+function capHTML(c){return c.map(([k,v])=>k==='ul'?`<ul>${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(v)}</p>`).join('')}
+function capText(c){return c.map(([k,v])=>k==='ul'?v.map(x=>'• '+x).join('\n'):v).join('\n\n')}
+let roomImgs=[],nav=[];
+function deckHTML(sl,pdf,label,add){
+  return `<div class="rsec"><h3>Slides<span>${sl.length} slides · swipe or tap to enlarge</span></h3><div class="strip deck">${sl.map((x,i)=>`<button data-ri="${add(x,label+', slide '+(i+1))}"><img loading="lazy" src="${x}" alt="${esc(label)}, slide ${i+1}"></button>`).join('')}</div><div class="links" style="margin-top:12px"><a href="${pdf}" target="_blank" rel="noopener">Open the slides as PDF</a></div></div>`}
+function planHTML(p){return p.map(([k,v])=>k==='table'?`<table class="ptab">${v.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</table>`:k==='ul'?`<ul>${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:k==='h'?`<h4>${esc(v)}</h4>`:`<p>${esc(v)}</p>`).join('')}
+function weekRoom(n){
+  const w=W[n-1],r=w.res||{};roomImgs=[];
+  const add=(src,cap)=>{roomImgs.push({src,cap});return roomImgs.length-1};
+  const main=r.flyer?add(r.flyer,`Week ${n} flyer · ${w.title}`):-1;
+  let side='';
+  if(w.video)side+=`<div class="rsec"><h3>Recorded session<span>10 minutes · hosted by the facilitators</span></h3>${player(r.rec,'The recording will be posted here after the session on '+fmt(w.date)+'.')}</div>`;
+  if(r.slides_deck)side+=deckHTML(r.slides_deck,r.pdf,'Week '+n+' slides',add);
+  if(r.plan)side+=`<div class="rsec plan"><h3>Session plan</h3>${planHTML(r.plan)}</div>`;
+  if(r.long)side+=`<div class="rsec"><h3>Long post<span>1080 × 1350</span></h3><div class="strip"><button data-ri="${add(r.long,'Week '+n+' long post')}"><img loading="lazy" src="${r.long}" alt="Week ${n} long post"></button></div></div>`;
+  if(r.slides&&r.slides.length)side+=`<div class="rsec"><h3>Carousel<span>${r.slides.length} slides · swipe</span></h3><div class="strip">${r.slides.map((s,i)=>`<button data-ri="${add(s,'Week '+n+' carousel, slide '+(i+1))}"><img loading="lazy" src="${s}" alt="Carousel slide ${i+1}"></button>`).join('')}</div></div>`;
+  if(r.caption)side+=`<div class="rsec cap"><h3>Post text</h3>${capHTML(r.caption)}<div class="links"><button id="copyCap">Copy post text</button></div><p class="small" id="copied" role="status"></p></div>`;
+  if(!side)side='<div class="rsec"><p class="lead">Resources for this week are being prepared.</p></div>';
+  return {crumb:`Week ${n} of 52 · ${MONTHS[w.m-1]} · ${T[w.m-1]}`,html:`<div class="rhead"><small>${w.video?'Video session':'Weekly flyer'} · Tuesday ${fmt(w.date)} 2027</small><h2>${esc(w.title)}</h2><p>${esc(w.desc)}</p></div>
+   <div class="rgrid">${main>=0?`<button data-ri="${main}" aria-label="Open flyer larger"><img src="${r.flyer}" alt="${esc(w.title)} flyer"></button>`:'<div></div>'}<div>${side}</div></div>`,cap:r.caption}}
+function uniRoom(k){
+  const u=UNIS.find(x=>x[0]===k);roomImgs=[{src:`img/r/outreach-${k}-full.jpg`,cap:u[1]+' session flyer'}];
+  return {crumb:'University outreach · '+u[2],cap:null,html:`<div class="rhead"><small>Free Zoom session · 27 minutes</small><h2>${esc(u[2])} (${u[1]})</h2><p>Farming goes digital: an introduction to agricultural technology, for students of the Department of ${esc(u[3])}. Hosted by the facilitators.</p></div>
+   <div class="rgrid"><button data-ri="0" aria-label="Open flyer larger"><img src="img/r/outreach-${k}-full.jpg" alt="${u[1]} session flyer"></button><div>
+   <div class="rsec"><h3>Recorded session</h3>${player(UNI_REC[k],'The Zoom recording will be posted here after the session.')}</div>
+   ${deckHTML(UNI_DECK.slides,UNI_DECK.pdf,u[1]+' session slides',(src,cap)=>{roomImgs.push({src,cap});return roomImgs.length-1})}
+   <div class="rsec"><p class="small">The date and Zoom link will be shared with the department.</p></div></div></div></div>`}}
+function djiRoom(){
+  roomImgs=[];
+  const steps=['Unboxing and checking every part against the packing list','Unfolding the arms and locking the frame','Fitting the propellers and checking their direction','Mounting the spray tank or the spreading system','Fitting and checking the intelligent flight battery','Setting up the DJI inverter generator: fuel, oil and a safe, level spot','Connecting the generator and charging the batteries','Linking the remote controller and running pre-flight checks','Safety: PPE, keeping people clear, and storing the drone after use'];
+  return {crumb:'Special session · DJI refresher course',cap:null,html:`<div class="rhead"><small>Video session · hands-on</small><h2>DJI refresher course: setting up the Agras T50</h2><p>Divine Victor and Adeoye Moses assemble a DJI Agras T50 spraying drone and connect it to a DJI D12000iEP inverter generator, step by step.</p></div>
+  <div class="rgrid"><div><div class="rsec"><h3>Video</h3>${player(DJI_REC,'The video of the T50 and generator setup will be added here.','Video coming soon')}</div></div>
+  <div><div class="rsec"><h3>What we'll cover<span>draft outline</span></h3><ol class="steps">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+  <div class="rsec"><h3>Hosts</h3><div class="links"><a href="#facilitator" data-close>Divine Victor</a><a href="#facilitator" data-close>Adeoye Moses</a></div></div></div></div>`}}
+function route(){
+  const id=location.hash.slice(1);
+  if(!ROUTE.test(id)||!W.length){if(room.open)room.close();return}
+  let v;
+  if(id.startsWith('week-')){const n=+id.slice(5);if(!W[n-1])return;v=weekRoom(n);nav=W.filter(w=>w.res&&w.res.flyer).map(w=>'week-'+w.n)}
+  else if(id==='session-dji'){v=djiRoom();nav=[]}
+  else{v=uniRoom(id.slice(4));nav=UNIS.map(u=>'uni-'+u[0])}
+  $('rCrumb').textContent=v.crumb;$('rBody').innerHTML=v.html;
+  const i=nav.indexOf(id);$('rPrev').hidden=$('rNext').hidden=i<0;$('rPrev').dataset.to=nav[(i-1+nav.length)%nav.length];$('rNext').dataset.to=nav[(i+1)%nav.length];
+  if(v.cap){$('copyCap').addEventListener('click',()=>{navigator.clipboard.writeText(capText(v.cap)).then(()=>$('copied').textContent='Copied.',()=>$('copied').textContent='Copy was blocked. Select the text above instead.')})}
+  if(!room.open)room.showModal();room.scrollTop=0;
+}
+$('rBody').addEventListener('click',e=>{const b=e.target.closest('[data-ri]');if(b)open(roomImgs,+b.dataset.ri)});
+$('rBody').addEventListener('click',e=>{if(e.target.closest('[data-close]')){e.preventDefault();room.close();$('facilitator').scrollIntoView()}});
+$('djiPlayer').innerHTML=player(DJI_REC,'The video of the T50 and generator setup will be added here.','Video coming soon');
+$('calView').addEventListener('click',()=>open(Array.from({length:7},(_,i)=>({src:`calendar/page-0${i+1}.jpg`,cap:`2027 content calendar, page ${i+1} of 7`})),0));
+$('djiOpen').addEventListener('click',()=>go('session-dji'));
+$('rBack').addEventListener('click',()=>{room.close()});
+room.addEventListener('close',()=>{if(ROUTE.test(location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search+'#flyers')});
+$('rPrev').addEventListener('click',e=>go(e.currentTarget.dataset.to));$('rNext').addEventListener('click',e=>go(e.currentTarget.dataset.to));
+addEventListener('hashchange',route);
+
+fetch('data.json').then(r=>r.json()).then(d=>{W=d.weeks;T=d.themes;setMonth(0);gallery();videos();unis();reveal();route()}).catch(()=>{$('weeks').innerHTML='<li>The calendar could not load. Please refresh.</li>'});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
