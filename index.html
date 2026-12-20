@@ -293,8 +293,8 @@ section[data-ch]::before{content:attr(data-ch);position:absolute;right:3vw;top:2
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.tile{min-height:116px;padding:18px}.tile b{top:14px;left:18px}}
 .pagebar{display:none}
 body.page .hero,body.page #home,body.page main>section:not(.on){display:none}
-body:not(.page) main>section:not(.hero):not(#home):not(#follow):not(#about){display:none}
-#dji{display:none!important}
+body:not(.page) main>section:not(.hero):not(#home):not(#follow):not(#about):not(#dji){display:none}
+#dji{border-top:1px solid var(--line)}
 #about{border-top:0;padding-top:24px}
 #follow{border-top:1px solid var(--line)}
 body.page main>section.on{border-top:0;padding-top:28px;min-height:70vh}
@@ -510,7 +510,7 @@ body:not(.page) header .hb{visibility:hidden}
       <label for="frole">I am a</label>
       <select id="frole" name="role"><option>Student</option><option>Researcher</option><option>Agricultural professional</option><option>Farmer</option><option>Other</option></select>
       <label for="fabout">Your feedback is about</label>
-      <select id="fabout" name="about"><option>The series in general</option><option>A weekly flyer or post</option><option>A video session</option><option>A university session</option><option>An idea for a future topic</option></select>
+      <select id="fabout" name="about"><option>The series in general</option><option>A weekly flyer or post</option><option>A video session</option><option>The DJI T50 session</option><option>A university session</option><option>An idea for a future topic</option></select>
       <label for="fmsg">Feedback or questions (optional)</label>
       <textarea id="fmsg" name="message" rows="5" placeholder="What did you find useful? What should we explain better or cover next?"></textarea>
       <fieldset class="rate"><legend>How useful has the series been so far? (optional)</legend>
@@ -703,7 +703,7 @@ $('djiPlayer').innerHTML=player(DJI_REC,'The video of the T50 and generator setu
 $('calView').addEventListener('click',()=>open(Array.from({length:7},(_,i)=>({src:`calendar/page-0${i+1}.jpg`,cap:`2027 content calendar, page ${i+1} of 7`})),0));
 $('djiOpen').addEventListener('click',()=>go('session-dji'));
 $('rBack').addEventListener('click',()=>{room.close()});
-room.addEventListener('close',()=>{if(ROUTE.test(location.hash.slice(1))){history.replaceState(null,'',location.pathname+location.search+(CUR_PAGE?'#'+CUR_PAGE:''));showPage()}});
+room.addEventListener('close',()=>{if(ROUTE.test(location.hash.slice(1))){history.replaceState(null,'',location.pathname+location.search+(CUR_PAGE?'#'+CUR_PAGE:''));if(CUR_PAGE)showPage()}});
 $('rPrev').addEventListener('click',e=>go(e.currentTarget.dataset.to));$('rNext').addEventListener('click',e=>go(e.currentTarget.dataset.to));
 addEventListener('hashchange',route);
 /* ---- pages ---- */
@@ -718,7 +718,7 @@ function show(){const id=location.hash.slice(1);
  const pg=ids.includes(id)?id:'';CUR_PAGE=pg;
  document.body.classList.toggle('page',!!pg);
  ids.forEach(x=>{const s=$(x);if(s)s.classList.toggle('on',x===pg)});
- if(id==='follow'||id==='about'){const t=id;requestAnimationFrame(()=>$(t).scrollIntoView());return}
+ if(id==='follow'||id==='about'||id==='dji'){const t=id;requestAnimationFrame(()=>$(t).scrollIntoView());return}
  document.querySelectorAll('header nav a').forEach(a=>{const h=a.getAttribute('href').slice(1);if((h||'top')===(pg||'top'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.title=pg?names[pg]+' · Agritech Awareness 2027':'Agritech Awareness 2027';
  scrollTo(0,0);
