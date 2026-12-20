@@ -278,9 +278,9 @@ section[data-ch]::before{content:attr(data-ch);position:absolute;right:3vw;top:2
 
 /* pages */
 .tiles-sec{border-top:0;padding:8px 0 72px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
 .tile{position:relative;display:flex;align-items:flex-end;gap:16px;min-height:200px;padding:22px;background:#000;text-decoration:none;color:var(--ink);overflow:hidden;isolation:isolate}
-.tile::before{content:"";position:absolute;inset:0;background:var(--bg) center/cover;filter:grayscale(1) brightness(.32);transform:scale(1.04);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s;z-index:-1}
+.tile::before{content:"";position:absolute;inset:0;background:var(--bg) var(--pos,center)/cover;filter:grayscale(1) brightness(.32);transform:scale(1.04);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s;z-index:-1}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85));z-index:-1}
 .tile:hover::before,.tile:focus-visible::before{transform:scale(1.12);filter:grayscale(1) brightness(.5)}
 .tile b{font-family:var(--serif);font-size:15px;color:var(--red);align-self:flex-start;position:absolute;top:18px;left:22px;letter-spacing:.1em}
@@ -292,7 +292,9 @@ section[data-ch]::before{content:attr(data-ch);position:absolute;right:3vw;top:2
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.tile{min-height:116px;padding:18px}.tile b{top:14px;left:18px}}
 .pagebar{display:none}
-body.page .hero,body.page .marquee,body.page #home,body.page main>section:not(.on){display:none}
+body.page .hero,body.page #home,body.page main>section:not(.on){display:none}
+body:not(.page) main>section:not(.hero):not(#home):not(#follow){display:none}
+#follow{border-top:1px solid var(--line)}
 body.page main>section.on{border-top:0;padding-top:28px;min-height:70vh}
 body.page .pagebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
 .pagebar a{color:var(--mute);text-decoration:none;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:10px 0}
@@ -376,7 +378,6 @@ body:not(.page) header .hb{visibility:hidden}
     <svg aria-hidden="true"><use href="#mark"/></svg>
     <h1>AGRITECH 2027</h1>
     <p class="sub">A year of agricultural technology, one week at a time</p>
-    <p class="intro">Drones, sensors, satellites, crop models and robots, explained in plain words. A new post every Tuesday in 2027, with free video sessions along the way. Choose where to start.</p>
   </div>
 </section>
 
@@ -388,12 +389,10 @@ body:not(.page) header .hb{visibility:hidden}
     <a class="tile" href="#flyers" style="--bg:url(img/f/wk05.jpg)"><b>04</b><span><strong>Flyers</strong><small>Every weekly flyer, long post and carousel</small></span><i aria-hidden="true">→</i></a>
     <a class="tile" href="#videos" style="--bg:url(decks/w10-01.jpg)"><b>05</b><span><strong>Video sessions</strong><small>Ten-minute sessions with slides and plans</small></span><i aria-hidden="true">→</i></a>
     <a class="tile" href="#dji" style="--bg:url(img/hero0.jpg)"><b>06</b><span><strong>DJI session</strong><small>Assembling the Agras T50 and its generator</small></span><i aria-hidden="true">→</i></a>
-    <a class="tile" href="#facilitator" style="--bg:url(img/facilitator.jpg)"><b>07</b><span><strong>Facilitators</strong><small>Divine Victor and Adeoye Moses</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#facilitator" style="--bg:url(img/facilitators-pair.jpg);--pos:center 20%"><b>07</b><span><strong>Facilitators</strong><small>Divine Victor and Adeoye Moses</small></span><i aria-hidden="true">→</i></a>
     <a class="tile" href="#universities" style="--bg:url(img/outreach-oau.jpg)"><b>08</b><span><strong>Universities</strong><small>Free Zoom talks for OOU, OAU, UI and FUNAAB</small></span><i aria-hidden="true">→</i></a>
-    <a class="tile" href="#follow" style="--bg:url(img/hero2.jpg)"><b>09</b><span><strong>Follow & feedback</strong><small>Get updates and tell us what you think</small></span><i aria-hidden="true">→</i></a>
   </nav>
 </div></section>
-<div class="marquee" aria-hidden="true"><div class="track"><span>Precision agriculture<i>●</i></span><span>Drone monitoring<i>●</i></span><span>Vegetation indices<i>●</i></span><span>IoT farming<i>●</i></span><span>Mobile crop monitoring<i>●</i></span><span>Ground phenotyping<i>●</i></span><span>Crop modelling<i>●</i></span><span>Machine learning<i>●</i></span><span>Farm robots<i>●</i></span><span>Drones for crop management<i>●</i></span><span>Digital twins<i>●</i></span><span>Careers in agritech<i>●</i></span><span>Precision agriculture<i>●</i></span><span>Drone monitoring<i>●</i></span><span>Vegetation indices<i>●</i></span><span>IoT farming<i>●</i></span><span>Mobile crop monitoring<i>●</i></span><span>Ground phenotyping<i>●</i></span><span>Crop modelling<i>●</i></span><span>Machine learning<i>●</i></span><span>Farm robots<i>●</i></span><span>Drones for crop management<i>●</i></span><span>Digital twins<i>●</i></span><span>Careers in agritech<i>●</i></span></div></div>
 <section id="about"><div class="wrap">
   <h2>Why this series</h2>
   <p class="lead">Agritech Awareness has two aims, and only two. Each month of 2027 takes one technology and follows it from the basics to a working example on a Nigerian farm. Every week brings a flyer, a long post and a carousel you can share, or a short video session with the facilitator.</p>
@@ -618,7 +617,7 @@ if(!RM)addEventListener('scroll',()=>{const y=scrollY;if(y<900)py.forEach((d,i)=
 
 
 /* cinematic 2 */
-(()=>{const secs=[...document.querySelectorAll('main>section:not(.hero):not(#home)')];secs.forEach((x,i)=>x.dataset.ch=String(i+1).padStart(2,'0'));
+(()=>{const secs=[...document.querySelectorAll('main>section:not(.hero):not(#home):not(#follow)')];secs.forEach((x,i)=>x.dataset.ch=String(i+1).padStart(2,'0'));
 if(RM)return;
 const prog=$('prog'),mq=document.querySelector('.marquee .track');let ly=scrollY,vel=0,tick=false;
 function frame(){tick=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(h>0?y/h:0)+')';
@@ -709,8 +708,8 @@ room.addEventListener('close',()=>{if(ROUTE.test(location.hash.slice(1))){histor
 $('rPrev').addEventListener('click',e=>go(e.currentTarget.dataset.to));$('rNext').addEventListener('click',e=>go(e.currentTarget.dataset.to));
 addEventListener('hashchange',route);
 /* ---- pages ---- */
-(()=>{const ids=['about','themes','calendar','flyers','videos','dji','facilitator','universities','follow'];
-const names={about:'The series',themes:'Themes',calendar:'Calendar',flyers:'Flyers',videos:'Video sessions',dji:'DJI session',facilitator:'Facilitators',universities:'Universities',follow:'Follow & feedback'};
+(()=>{const ids=['about','themes','calendar','flyers','videos','dji','facilitator','universities'];
+const names={about:'The series',themes:'Themes',calendar:'Calendar',flyers:'Flyers',videos:'Video sessions',dji:'DJI session',facilitator:'Facilitators',universities:'Universities'};
 ids.forEach((id,i)=>{const sec=$(id);if(!sec)return;const w=sec.querySelector('.wrap');
 w.insertAdjacentHTML('afterbegin',`<div class="pagebar"><a href="#top">← All sections</a><span class="kicker" style="margin:0">${String(i+1).padStart(2,'0')} / ${String(ids.length).padStart(2,'0')}</span></div>`);
 const pv=ids[i-1],nx=ids[i+1];w.insertAdjacentHTML('beforeend',`<div class="pagenext">${pv?`<a href="#${pv}"><small>Previous</small>${names[pv]}</a>`:'<span></span>'}${nx?`<a href="#${nx}"><small>Next</small>${names[nx]}</a>`:`<a href="#top"><small>Back to</small>All sections</a>`}</div>`)});
@@ -720,6 +719,7 @@ function show(){const id=location.hash.slice(1);
  const pg=ids.includes(id)?id:'';CUR_PAGE=pg;
  document.body.classList.toggle('page',!!pg);
  ids.forEach(x=>{const s=$(x);if(s)s.classList.toggle('on',x===pg)});
+ if(id==='follow'){requestAnimationFrame(()=>$('follow').scrollIntoView());return}
  document.querySelectorAll('header nav a').forEach(a=>{const h=a.getAttribute('href').slice(1);if((h||'top')===(pg||'top'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.title=pg?names[pg]+' · Agritech Awareness 2027':'Agritech Awareness 2027';
  scrollTo(0,0);
