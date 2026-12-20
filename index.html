@@ -38,7 +38,7 @@ nav a:hover{color:var(--ink)}
 
 /* hero */
 .hero{position:relative;border:0;padding:0}
-.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;height:min(60vh,600px)}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;height:min(50vh,520px)}
 .panels div{background-size:cover;background-position:center top}
 @media(max-width:600px){.panels{height:44svh}.panels div{background-position:center}}
 .hero-text{text-align:center;padding:24px 20px 56px;margin-top:-40px;position:relative;background:linear-gradient(transparent,#000 90px)}
@@ -275,6 +275,39 @@ section[data-ch]::before{content:attr(data-ch);position:absolute;right:3vw;top:2
  .js section h2::after,.js .person img,.js .gal button img{transition:none;transform:none;clip-path:none}
 }
 
+
+/* pages */
+.tiles-sec{border-top:0;padding:8px 0 72px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tile{position:relative;display:flex;align-items:flex-end;gap:16px;min-height:200px;padding:22px;background:#000;text-decoration:none;color:var(--ink);overflow:hidden;isolation:isolate}
+.tile::before{content:"";position:absolute;inset:0;background:var(--bg) center/cover;filter:grayscale(1) brightness(.32);transform:scale(1.04);transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s;z-index:-1}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.85));z-index:-1}
+.tile:hover::before,.tile:focus-visible::before{transform:scale(1.12);filter:grayscale(1) brightness(.5)}
+.tile b{font-family:var(--serif);font-size:15px;color:var(--red);align-self:flex-start;position:absolute;top:18px;left:22px;letter-spacing:.1em}
+.tile span{display:flex;flex-direction:column;gap:6px;flex:1}
+.tile strong{font-family:var(--serif);font-weight:600;font-size:clamp(22px,2.2vw,28px);line-height:1.1}
+.tile small{color:#c9c9c9;font-size:14px;line-height:1.4}
+.tile i{font-style:normal;color:var(--red);font-size:22px;transition:transform .4s}
+.tile:hover i,.tile:focus-visible i{transform:translateX(6px)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}.tile{min-height:116px;padding:18px}.tile b{top:14px;left:18px}}
+.pagebar{display:none}
+body.page .hero,body.page .marquee,body.page #home,body.page main>section:not(.on){display:none}
+body.page main>section.on{border-top:0;padding-top:28px;min-height:70vh}
+body.page .pagebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.pagebar a{color:var(--mute);text-decoration:none;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:10px 0}
+.pagebar a:hover{color:var(--ink)}
+.pagenext{display:none}
+body.page .pagenext{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:56px;padding-top:22px}
+.pagenext a{color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:18px;padding:8px 0}
+.pagenext a small{display:block;font-family:Inter,sans-serif;color:var(--mute);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.pagenext a:last-child{text-align:right}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--red)}
+header .hb{display:none;margin-left:auto;white-space:nowrap;flex:none;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.1em;text-transform:uppercase;border:1px solid #333;padding:9px 14px}
+@media(max-width:820px){header nav{display:none}.brand span{display:inline!important}header .hb{display:inline-flex}}
+body:not(.page) header .hb{visibility:hidden}
+@media(max-width:600px){.hero-text{padding-bottom:28px}.hero .intro{font-size:15px}section{padding:56px 0}}
+
 /* resource room */
 .room{max-width:none;width:100vw;height:100dvh;max-height:none;margin:0;background:#000;overflow:auto;overscroll-behavior:contain}
 .room::backdrop{background:#000}
@@ -327,7 +360,8 @@ section[data-ch]::before{content:attr(data-ch);position:absolute;right:3vw;top:2
 <div class="grain" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div><div class="lbx t" aria-hidden="true"></div><div class="lbx b" aria-hidden="true"></div>
 <header><div class="wrap">
   <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Agritech Awareness</span></a>
-  <nav aria-label="Sections"><a href="#themes">Themes</a><a href="#calendar">Calendar</a><a href="#flyers">Flyers</a><a href="#videos">Video sessions</a><a href="#dji">DJI session</a><a href="#facilitator">Facilitators</a><a href="#universities">Universities</a><a href="#follow">Follow</a></nav>
+  <nav aria-label="Sections"><a href="#top">Home</a><a href="#themes">Themes</a><a href="#calendar">Calendar</a><a href="#flyers">Flyers</a><a href="#videos">Video sessions</a><a href="#dji">DJI session</a><a href="#facilitator">Facilitators</a><a href="#universities">Universities</a><a href="#follow">Feedback</a></nav>
+  <a class="hb" href="#top">← Home</a>
 </div></header>
 
 <div class="progress" id="prog" aria-hidden="true"></div>
@@ -342,11 +376,23 @@ section[data-ch]::before{content:attr(data-ch);position:absolute;right:3vw;top:2
     <svg aria-hidden="true"><use href="#mark"/></svg>
     <h1>AGRITECH 2027</h1>
     <p class="sub">A year of agricultural technology, one week at a time</p>
-    <p class="intro">Drones, sensors, satellites, crop models, machine learning and robots, explained in plain words for the public, students, graduates and agricultural practitioners in Nigeria. A new post every Tuesday, with free 10-minute video sessions along the way.</p>
-    <div class="cta"><a class="btn solid" href="#calendar">See the 2027 calendar</a><a class="btn" href="#universities">Free university sessions</a></div>
+    <p class="intro">Drones, sensors, satellites, crop models and robots, explained in plain words. A new post every Tuesday in 2027, with free video sessions along the way. Choose where to start.</p>
   </div>
 </section>
 
+<section id="home" class="tiles-sec" aria-label="Explore"><div class="wrap">
+  <nav class="tiles" aria-label="Explore the site">
+    <a class="tile" href="#about" style="--bg:url(img/hero1.jpg)"><b>01</b><span><strong>The series</strong><small>Why we are doing this: our two aims</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#themes" style="--bg:url(img/f/wk02.jpg)"><b>02</b><span><strong>Themes</strong><small>Twelve technologies, one each month</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#calendar" style="--bg:url(calendar/page-01.jpg)"><b>03</b><span><strong>Calendar</strong><small>All 52 Tuesdays of 2027, plus the printable PDF</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#flyers" style="--bg:url(img/f/wk05.jpg)"><b>04</b><span><strong>Flyers</strong><small>Every weekly flyer, long post and carousel</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#videos" style="--bg:url(decks/w10-01.jpg)"><b>05</b><span><strong>Video sessions</strong><small>Ten-minute sessions with slides and plans</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#dji" style="--bg:url(img/hero0.jpg)"><b>06</b><span><strong>DJI session</strong><small>Assembling the Agras T50 and its generator</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#facilitator" style="--bg:url(img/facilitator.jpg)"><b>07</b><span><strong>Facilitators</strong><small>Divine Victor and Adeoye Moses</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#universities" style="--bg:url(img/outreach-oau.jpg)"><b>08</b><span><strong>Universities</strong><small>Free Zoom talks for OOU, OAU, UI and FUNAAB</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#follow" style="--bg:url(img/hero2.jpg)"><b>09</b><span><strong>Follow & feedback</strong><small>Get updates and tell us what you think</small></span><i aria-hidden="true">→</i></a>
+  </nav>
+</div></section>
 <div class="marquee" aria-hidden="true"><div class="track"><span>Precision agriculture<i>●</i></span><span>Drone monitoring<i>●</i></span><span>Vegetation indices<i>●</i></span><span>IoT farming<i>●</i></span><span>Mobile crop monitoring<i>●</i></span><span>Ground phenotyping<i>●</i></span><span>Crop modelling<i>●</i></span><span>Machine learning<i>●</i></span><span>Farm robots<i>●</i></span><span>Drones for crop management<i>●</i></span><span>Digital twins<i>●</i></span><span>Careers in agritech<i>●</i></span><span>Precision agriculture<i>●</i></span><span>Drone monitoring<i>●</i></span><span>Vegetation indices<i>●</i></span><span>IoT farming<i>●</i></span><span>Mobile crop monitoring<i>●</i></span><span>Ground phenotyping<i>●</i></span><span>Crop modelling<i>●</i></span><span>Machine learning<i>●</i></span><span>Farm robots<i>●</i></span><span>Drones for crop management<i>●</i></span><span>Digital twins<i>●</i></span><span>Careers in agritech<i>●</i></span></div></div>
 <section id="about"><div class="wrap">
   <h2>Why this series</h2>
@@ -542,7 +588,7 @@ $('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('cli
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 
-$('themeGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMonth(+b.dataset.m);$('calendar').scrollIntoView()});
+$('themeGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMonth(+b.dataset.m);location.hash='calendar'});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMonth(+b.dataset.m)});
 $('gallery').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('week-'+shots[+b.dataset.i].n)});
 $('weeks').addEventListener('click',e=>{const li=e.target.closest('li.has');if(li)go('week-'+li.dataset.n)});
@@ -572,7 +618,7 @@ if(!RM)addEventListener('scroll',()=>{const y=scrollY;if(y<900)py.forEach((d,i)=
 
 
 /* cinematic 2 */
-(()=>{const secs=[...document.querySelectorAll('main>section:not(.hero)')];secs.forEach((x,i)=>x.dataset.ch=String(i+1).padStart(2,'0'));
+(()=>{const secs=[...document.querySelectorAll('main>section:not(.hero):not(#home)')];secs.forEach((x,i)=>x.dataset.ch=String(i+1).padStart(2,'0'));
 if(RM)return;
 const prog=$('prog'),mq=document.querySelector('.marquee .track');let ly=scrollY,vel=0,tick=false;
 function frame(){tick=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(h>0?y/h:0)+')';
@@ -591,6 +637,7 @@ for(let i=0;i<70;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6
 new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on)requestAnimationFrame(draw)}).observe(cv);
 function draw(t){if(!on)return;g.clearRect(0,0,W,H);for(const p of P){p.y-=p.s*16;if(p.y<-.02){p.y=1.02;p.x=Math.random()}const x=(p.x+Math.sin(t/4000+p.ph)*.01)*W,y=p.y*H,al=p.a*(.6+.4*Math.sin(t/900+p.ph));g.beginPath();g.arc(x,y,p.r,0,6.283);g.fillStyle=p.red?`rgba(227,18,27,${al})`:`rgba(255,255,255,${al*.7})`;g.fill()}requestAnimationFrame(draw)}
 requestAnimationFrame(draw)})();
+
 
 /* ---- resource rooms ---- */
 const room=$('room');
@@ -653,14 +700,34 @@ function route(){
   if(!room.open)room.showModal();room.scrollTop=0;
 }
 $('rBody').addEventListener('click',e=>{const b=e.target.closest('[data-ri]');if(b)open(roomImgs,+b.dataset.ri)});
-$('rBody').addEventListener('click',e=>{if(e.target.closest('[data-close]')){e.preventDefault();room.close();$('facilitator').scrollIntoView()}});
+$('rBody').addEventListener('click',e=>{if(e.target.closest('[data-close]')){e.preventDefault();room.close();location.hash='facilitator'}});
 $('djiPlayer').innerHTML=player(DJI_REC,'The video of the T50 and generator setup will be added here.','Video coming soon');
 $('calView').addEventListener('click',()=>open(Array.from({length:7},(_,i)=>({src:`calendar/page-0${i+1}.jpg`,cap:`2027 content calendar, page ${i+1} of 7`})),0));
 $('djiOpen').addEventListener('click',()=>go('session-dji'));
 $('rBack').addEventListener('click',()=>{room.close()});
-room.addEventListener('close',()=>{if(ROUTE.test(location.hash.slice(1)))history.replaceState(null,'',location.pathname+location.search+'#flyers')});
+room.addEventListener('close',()=>{if(ROUTE.test(location.hash.slice(1))){history.replaceState(null,'',location.pathname+location.search+(CUR_PAGE?'#'+CUR_PAGE:''));showPage()}});
 $('rPrev').addEventListener('click',e=>go(e.currentTarget.dataset.to));$('rNext').addEventListener('click',e=>go(e.currentTarget.dataset.to));
 addEventListener('hashchange',route);
+/* ---- pages ---- */
+(()=>{const ids=['about','themes','calendar','flyers','videos','dji','facilitator','universities','follow'];
+const names={about:'The series',themes:'Themes',calendar:'Calendar',flyers:'Flyers',videos:'Video sessions',dji:'DJI session',facilitator:'Facilitators',universities:'Universities',follow:'Follow & feedback'};
+ids.forEach((id,i)=>{const sec=$(id);if(!sec)return;const w=sec.querySelector('.wrap');
+w.insertAdjacentHTML('afterbegin',`<div class="pagebar"><a href="#top">← All sections</a><span class="kicker" style="margin:0">${String(i+1).padStart(2,'0')} / ${String(ids.length).padStart(2,'0')}</span></div>`);
+const pv=ids[i-1],nx=ids[i+1];w.insertAdjacentHTML('beforeend',`<div class="pagenext">${pv?`<a href="#${pv}"><small>Previous</small>${names[pv]}</a>`:'<span></span>'}${nx?`<a href="#${nx}"><small>Next</small>${names[nx]}</a>`:`<a href="#top"><small>Back to</small>All sections</a>`}</div>`)});
+window.CUR_PAGE='';
+function show(){const id=location.hash.slice(1);
+ if(ROUTE.test(id))return; /* resource rooms open over the current page */
+ const pg=ids.includes(id)?id:'';CUR_PAGE=pg;
+ document.body.classList.toggle('page',!!pg);
+ ids.forEach(x=>{const s=$(x);if(s)s.classList.toggle('on',x===pg)});
+ document.querySelectorAll('header nav a').forEach(a=>{const h=a.getAttribute('href').slice(1);if((h||'top')===(pg||'top'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.title=pg?names[pg]+' · Agritech Awareness 2027':'Agritech Awareness 2027';
+ scrollTo(0,0);
+ if(pg){const h=$(pg).querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}}
+addEventListener('hashchange',show);show();
+window.showPage=show})();
+
+
 
 fetch('data.json').then(r=>r.json()).then(d=>{W=d.weeks;T=d.themes;setMonth(0);gallery();videos();unis();reveal();route()}).catch(()=>{$('weeks').innerHTML='<li>The calendar could not load. Please refresh.</li>'});
 }
