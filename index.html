@@ -166,14 +166,14 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;background:#0d0d0d;color:
 @media(max-width:820px){.fac{grid-template-columns:1fr;gap:32px}.fac img{max-width:440px;margin:0 auto}}
 
 /* outreach */
-.unis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+.unis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:36px}
 .uni{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
 .uni button{border:0;padding:0;background:none}
 .uni img{aspect-ratio:4/5;object-fit:cover;width:100%}
 .uni div{padding:16px}
 .uni h3{font-size:22px}
 .uni p{color:var(--mute);font-size:14px;margin-top:6px}
-@media(max-width:900px){.unis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.unis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.unis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .session{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:28px;padding:22px;border-left:3px solid var(--red);background:var(--panel)}
 .session div span{display:block;font-size:13px;color:var(--mute)}
 .session div b{font-family:var(--serif);font-size:19px;font-weight:600}
@@ -393,7 +393,7 @@ body:not(.page) header .hb{visibility:hidden}
     <div><b>52</b><span>weekly posts, every Tuesday</span></div>
     <div><b>12</b><span>monthly themes</span></div>
     <div><b class="red" id="vcount">12</b><span>10-minute video sessions</span></div>
-    <div><b>4</b><span>universities invited</span></div>
+    <div><b>5</b><span>universities invited</span></div>
   </div>
 </div></section>
 <section id="home" class="tiles-sec" aria-label="Explore"><div class="wrap">
@@ -403,7 +403,7 @@ body:not(.page) header .hb{visibility:hidden}
     <a class="tile" href="#flyers" style="--bg:url(img/f/wk05.jpg)"><b>03</b><span><strong>Flyers</strong><small>Every weekly flyer, long post and carousel</small></span><i aria-hidden="true">→</i></a>
     <a class="tile" href="#videos" style="--bg:url(decks/w10-01.jpg)"><b>04</b><span><strong>Video sessions</strong><small>Ten-minute sessions with slides and plans</small></span><i aria-hidden="true">→</i></a>
     <a class="tile" href="#facilitator" style="--bg:url(img/facilitators-pair.jpg);--pos:center 20%"><b>05</b><span><strong>Facilitators</strong><small>Divine Victor and Adeoye Moses</small></span><i aria-hidden="true">→</i></a>
-    <a class="tile" href="#universities" style="--bg:url(img/outreach-oau.jpg)"><b>06</b><span><strong>Universities</strong><small>Free Zoom talks for OOU, OAU, UI and FUNAAB</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#universities" style="--bg:url(img/outreach-oau.jpg)"><b>06</b><span><strong>Universities</strong><small>Free Zoom talks for OOU, OAU, UI, FUNAAB and FUTA</small></span><i aria-hidden="true">→</i></a>
   </nav>
 </div></section>
 
@@ -572,7 +572,7 @@ function videos(){
   const v=W.filter(w=>w.video);$('vcount').textContent=v.length;
   $('vlist').innerHTML=v.map(w=>`<li><button data-n="${w.n}"><span>Tue ${fmt(w.date)}</span><b>${esc(w.title)}</b></button></li>`).join('');
 }
-const UNIS=[['oou','OOU','Olabisi Onabanjo University','Agricultural Engineering'],['oau','OAU','Obafemi Awolowo University','Agricultural and Environmental Engineering'],['ui','UI','University of Ibadan','Agricultural and Environmental Engineering'],['funaab','FUNAAB','Federal University of Agriculture, Abeokuta','Agricultural and Bio-Resources Engineering']];
+const UNIS=[['oou','OOU','Olabisi Onabanjo University','Agricultural Engineering'],['oau','OAU','Obafemi Awolowo University','Agricultural and Environmental Engineering'],['ui','UI','University of Ibadan','Agricultural and Environmental Engineering'],['funaab','FUNAAB','Federal University of Agriculture, Abeokuta','Agricultural and Bio-Resources Engineering'],['futa','FUTA','Federal University of Technology, Akure','Agricultural and Environmental Engineering']];
 function unis(){
   $('unis').innerHTML=UNIS.map(u=>`<article class="uni"><button data-src="img/outreach-${u[0]}.jpg" data-cap="${esc(u[1])} session flyer"><img loading="lazy" src="img/outreach-${u[0]}.jpg" alt="${esc(u[1])} session flyer"></button><div><h3>${u[1]}</h3><p>${esc(u[2])}<br>Dept of ${esc(u[3])}</p><button class="more" data-u="${u[0]}">Resources and recording →</button></div></article>`).join('');
 }
@@ -639,12 +639,12 @@ requestAnimationFrame(draw)})();
 
 /* ---- resource rooms ---- */
 const room=$('room');
-const ROUTE=/^(week-\d+|uni-(oou|oau|ui|funaab)|session-dji)$/;
+const ROUTE=/^(week-\d+|uni-(oou|oau|ui|funaab|futa)|session-dji)$/;
 const DJI_REC=null;
 const UNI_DECK={"slides": ["decks/uni-01.jpg", "decks/uni-02.jpg", "decks/uni-03.jpg", "decks/uni-04.jpg", "decks/uni-05.jpg", "decks/uni-06.jpg", "decks/uni-07.jpg", "decks/uni-08.jpg", "decks/uni-09.jpg", "decks/uni-10.jpg", "decks/uni-11.jpg", "decks/uni-12.jpg"], "pdf": "decks/uni.pdf"};
 // Recordings: put a file in video/ (MP4, WebM, MOV) and set rec:{file:'video/name.mp4'},
 // or a hosted link (YouTube, Vimeo, Google Drive, Facebook...) as rec:{url:'https://...'}.
-const UNI_REC={oou:null,oau:null,ui:null,funaab:null};
+const UNI_REC={oou:null,oau:null,ui:null,funaab:null,futa:null};
 function go(id){if(location.hash==='#'+id)route();else location.hash=id}
 function player(rec,label,t){
   if(rec&&rec.file){const ext=rec.file.split('.').pop().toLowerCase();const type={mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',m4v:'video/mp4',ogv:'video/ogg'}[ext]||'';
