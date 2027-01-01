@@ -298,9 +298,12 @@ section[data-ch]::before{content:attr(data-ch);position:absolute;right:3vw;top:2
 @media(max-width:560px){.tiles{grid-template-columns:1fr}.tile{min-height:116px;padding:18px}.tile b{top:14px;left:18px}}
 .pagebar{display:none}
 body.page .hero,body.page #home,body.page main>section:not(.on){display:none}
-body:not(.page) main>section:not(.hero):not(#home):not(#follow):not(#about):not(#dji){display:none}
+body:not(.page) main>section:not(.hero):not(#home):not(#follow):not(#about):not(#dji):not(#vision){display:none}
+#vision{border-top:0;padding-top:24px}
+.vision-frame{margin-top:28px;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
+.vision-frame video{display:block;width:100%;height:100%;background:#000}
 #dji{border-top:1px solid var(--line)}
-#about{border-top:0;padding-top:24px}
+#about{padding-top:64px}
 #follow{border-top:1px solid var(--line)}
 body.page main>section.on{border-top:0;padding-top:28px;min-height:70vh}
 body.page .pagebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
@@ -387,6 +390,11 @@ body:not(.page) header .hb{visibility:hidden}
   </div>
 </section>
 
+<section id="vision" aria-label="Our vision"><div class="wrap">
+  <h2>Our vision</h2>
+  <p class="lead">Two minutes on why farming needs technology, how agriculture is changing, and how Agritech Awareness wants to open that change up to everyone.</p>
+  <div class="vision-frame"><video controls playsinline preload="metadata" poster="video/vision-poster.jpg" src="video/vision.mp4">Your browser can't play this video. <a href="video/vision.mp4">Download it</a>.</video></div>
+</div></section>
 <section id="about"><div class="wrap">
   <h2>Why this series</h2>
   <p class="lead">Agritech Awareness has two aims, and only two. Each month of 2027 takes one technology and follows it from the basics to a working example on a Nigerian farm. Every week brings a flyer, a long post and a carousel you can share, or a short video session with the facilitator.</p>
@@ -621,7 +629,7 @@ if(!RM)addEventListener('scroll',()=>{const y=scrollY;if(y<900)py.forEach((d,i)=
 
 
 /* cinematic 2 */
-(()=>{const secs=[...document.querySelectorAll('main>section:not(.hero):not(#home):not(#follow):not(#about):not(#dji)')];secs.forEach((x,i)=>x.dataset.ch=String(i+1).padStart(2,'0'));
+(()=>{const secs=[...document.querySelectorAll('main>section:not(.hero):not(#home):not(#follow):not(#about):not(#dji):not(#vision)')];secs.forEach((x,i)=>x.dataset.ch=String(i+1).padStart(2,'0'));
 if(RM)return;
 const prog=$('prog'),mq=document.querySelector('.marquee .track');let ly=scrollY,vel=0,tick=false;
 function frame(){tick=false;const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(h>0?y/h:0)+')';
@@ -723,7 +731,7 @@ function show(){const id=location.hash.slice(1);
  const pg=ids.includes(id)?id:'';CUR_PAGE=pg;
  document.body.classList.toggle('page',!!pg);
  ids.forEach(x=>{const s=$(x);if(s)s.classList.toggle('on',x===pg)});
- if(id==='follow'||id==='about'||id==='dji'){const t=id;requestAnimationFrame(()=>$(t).scrollIntoView());return}
+ if(id==='follow'||id==='about'||id==='dji'||id==='vision'){const t=id;requestAnimationFrame(()=>$(t).scrollIntoView());return}
  document.querySelectorAll('header nav a').forEach(a=>{const h=a.getAttribute('href').slice(1);if((h||'top')===(pg||'top'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.title=pg?names[pg]+' · Agritech Awareness 2027':'Agritech Awareness 2027';
  scrollTo(0,0);
