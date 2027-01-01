@@ -1,7 +1,10 @@
 """Post this week's Agritech Awareness content to LinkedIn, X and Instagram through Buffer.
 
 Run by .github/workflows/social-post.yml. The website is the source of truth:
-  * Flyers: posted on their Tuesday (social/posts.json), from the time set there (Lagos time).
+  * Weekly post: on its Tuesday (social/posts.json), from the time set there (Lagos time).
+    Weeks with a carousel post it as ONE post: all slides as an Instagram carousel,
+    a swipeable PDF document on LinkedIn, and the first 4 slides on X (X's maximum).
+    Other weeks post the flyer.
   * Recordings: posted only once the video is on the website, that is, once
     data.json gives the week a recording (res.rec.file, a file in this repo, or
     res.rec.url, a hosted link). LinkedIn and Instagram get the whole video;
@@ -18,6 +21,7 @@ API = "https://api.buffer.com"
 UPLOAD = "https://uploads.buffer.com/uploads"
 WAT = dt.timezone(dt.timedelta(hours=1))
 X_MAX_SECONDS = 140
+X_MAX_IMAGES = 4
 CATCH_UP_DAYS = 3          # a flyer missed by a late run still goes out within this many days
 MODE = os.environ.get("MODE", "dry-run")
 KEY = os.environ.get("BUFFER_API_KEY", "")
@@ -129,11 +133,14 @@ def instagram_reel_metadata():
     return _ig_meta
 
 
-def create_post(channel_id, text, asset_kind, asset_id, platform):
+def create_post(channel_id, text, assets, platform):
+    """assets: list of (kind, asset_id, title) in order; kind is image, video or document."""
     due = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     inp = {"text": text, "channelId": channel_id, "schedulingType": "automatic", "mode": "customScheduled",
-           "dueAt": due, "assets": [{asset_kind: {"id": asset_id}}]}
-    if platform == "instagram" and asset_kind == "video":
+           "dueAt": due,
+           "assets": [{kind: ({"id": aid, "title": title} if kind == "document" else {"id": aid})}
+                      for kind, aid, title in assets]}
+    if platform == "instagram" and assets[0][0] == "video":
         meta = instagram_reel_metadata()
         if meta:
             inp["metadata"] = meta
@@ -173,11 +180,19 @@ def jobs(today, now):
             continue
         d = dt.date.fromisoformat(w["date"])
         due = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=WAT)
-        # flyer: on its Tuesday from the posting time, or a few days late if a run was missed
+        # weekly post: on its Tuesday from the posting time, or a few days late if a run was missed
         if ONLY_WEEK or (due <= now and (today - d).days <= CATCH_UP_DAYS):
+            car = w.get("carousel")
             for p in PLATFORMS:
-                if f"wk{n}-flyer-{p}" not in done:
-                    yield f"wk{n}-flyer-{p}", p, w["flyer"][p], "image", os.path.join(ROOT, w["images"][p])
+                if f"wk{n}-flyer-{p}" in done:
+                    continue
+                if car and p == "linkedin":
+                    assets = [("document", car["pdf"], car["pdf_title"])]
+                elif car:
+                    assets = [("image", f, None) for f in car["slides"][:X_MAX_IMAGES if p == "x" else 10]]
+                else:
+                    assets = [("image", w["images"][p], None)]
+                yield f"wk{n}-flyer-{p}", p, w["flyer"][p], assets
         if not w["video"] or (due > now and not ONLY_WEEK):
             continue
         # recording: only once it is on the website, and never before its own flyer
@@ -185,14 +200,14 @@ def jobs(today, now):
         if rec.get("file") and os.path.exists(os.path.join(ROOT, rec["file"])):
             for p in PLATFORMS:
                 if f"wk{n}-video-{p}" not in done:
-                    yield f"wk{n}-video-{p}", p, w["recording"][p], "video", os.path.join(ROOT, rec["file"])
+                    yield f"wk{n}-video-{p}", p, w["recording"][p], [("video", rec["file"], None)]
         elif rec.get("url"):
             for p in PLATFORMS:
                 if f"wk{n}-video-{p}" not in done:
                     text = w["recording"][p].replace(CLIP_LINE, "Watch the full session.")
                     if p != "instagram":
                         text += f"\n\nRecording: {rec['url']}"
-                    yield f"wk{n}-video-{p}", p, text, "image", os.path.join(ROOT, w["images"][p])
+                    yield f"wk{n}-video-{p}", p, text, [("image", w["images"][p], None)]
         elif d <= today:
             log(f"Week {n}: video week, but its recording is not on the website yet, so the video is not posted.")
 
@@ -219,8 +234,8 @@ def main():
         return
     done = load("social/posted.json", {})
     failed = 0
-    for key, p, text, kind, path in todo:
-        log(f"\n== {key} ({kind}: {os.path.relpath(path, ROOT)})\n{text}\n")
+    for key, p, text, assets in todo:
+        log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + f")\n{text}\n")
         if MODE != "live":
             continue
         if p not in chs:
@@ -228,9 +243,12 @@ def main():
             failed += 1
             continue
         try:
-            f = x_clip(path) if (p == "x" and kind == "video") else path
-            asset = upload_file(org, f)
-            pid = create_post(chs[p]["id"], text, kind, asset, p)
+            ids = []
+            for kind, rel, title in assets:
+                path = os.path.join(ROOT, rel)
+                f = x_clip(path) if (p == "x" and kind == "video") else path
+                ids.append((kind, upload_file(org, f), title))
+            pid = create_post(chs[p]["id"], text, ids, p)
             done[key] = {"post": pid, "at": dt.datetime.now(WAT).isoformat(timespec="minutes")}
             with open(os.path.join(ROOT, "social/posted.json"), "w") as fh:
                 json.dump(done, fh, indent=1, sort_keys=True)

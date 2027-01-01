@@ -2,7 +2,7 @@
 
 The workflow `.github/workflows/social-post.yml` posts to the Agritech Awareness LinkedIn, X and Instagram accounts through [Buffer](https://buffer.com). The website is the source of truth.
 
-- **Flyers**: every Tuesday at 09:00 Lagos time (set in `social/posts.json`), the week's flyer goes out with its caption. Images are in `social/`.
+- **Weekly post**: every Tuesday at 09:00 Lagos time (set in `social/posts.json`). Weeks with a carousel post it as **one post**: all 5 slides as an Instagram carousel, a swipeable PDF document on LinkedIn (`social/carousel/wkNN.pdf`), and slides 1 to 4 on X (X allows 4 images). Other weeks post the flyer. Images are in `social/`.
 - **Video sessions**: a recording is posted only once it is on the website, that is, once `data.json` gives the week a recording (`res.rec.file` pointing to a file in `video/`, or `res.rec.url`). Pushing that change to `main` starts the workflow, which posts:
   - LinkedIn: the whole video.
   - Instagram: the whole video, as a Reel.
