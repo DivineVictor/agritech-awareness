@@ -3,10 +3,10 @@
 The workflow `.github/workflows/social-post.yml` posts to the Agritech Awareness LinkedIn, X and Instagram accounts through [Buffer](https://buffer.com). The website is the source of truth.
 
 - **Weekly post**: every Tuesday at 09:00 Lagos time (set in `social/posts.json`). Weeks with a carousel post it as **one post**: all 5 slides as an Instagram carousel, a swipeable PDF document on LinkedIn (`social/carousel/wkNN.pdf`), and slides 1 to 4 on X (X allows 4 images). Other weeks post the flyer. Images are in `social/`.
-- **Video sessions**: a recording is posted only once it is on the website, that is, once `data.json` gives the week a recording (`res.rec.file` pointing to a file in `video/`, or `res.rec.url`). Pushing that change to `main` starts the workflow, which posts:
-  - LinkedIn: the whole video.
-  - Instagram: the whole video, as a Reel.
-  - X: the first 2 min 20 s (X's limit for standard accounts) and a link to the full session on the site.
+- **Video weeks**: the full-length video lives on the website (`data.json` `res.rec.file`). Social media gets a **short version of 10 to 15 minutes**: save it as `video/wkNN-social.mp4` (or name it in `res.rec.social`). Once it is pushed to `main`, the workflow posts it:
+  - LinkedIn and Instagram: the short version. (Instagram shows every video post as a Reel; that is only its name for a video post.)
+  - X: the first 2 min 20 s of the short version (X's limit for standard accounts) and a link to the full session on the site.
+  - With no short version, the website video is posted only if it is 15 minutes or less (Instagram's limit). A longer one waits for the short version.
   - For a hosted link (`rec.url`, such as YouTube), the flyer image goes out with the link instead.
 - A recording never goes out before its own flyer, and every post is logged in `social/posted.json`, so nothing is posted twice.
 - Keep each video file under 100 MB (GitHub's limit; 720p is plenty).

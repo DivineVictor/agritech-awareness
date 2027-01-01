@@ -5,10 +5,12 @@ Run by .github/workflows/social-post.yml. The website is the source of truth:
     Weeks with a carousel post it as ONE post: all slides as an Instagram carousel,
     a swipeable PDF document on LinkedIn, and the first 4 slides on X (X's maximum).
     Other weeks post the flyer.
-  * Recordings: posted only once the video is on the website, that is, once
-    data.json gives the week a recording (res.rec.file, a file in this repo, or
-    res.rec.url, a hosted link). LinkedIn and Instagram get the whole video;
-    X gets the first 2 min 20 s (X's limit) and a link to the full session.
+  * Video weeks: the full-length video lives on the website (data.json res.rec).
+    Social media gets the short version (10 to 15 minutes): video/wkNN-social.mp4,
+    or the file named in res.rec.social. It is posted only once it is in the repo,
+    so on the website. LinkedIn and Instagram get the short version; X gets its
+    first 2 min 20 s (X's limit for standard accounts) and a link to the website.
+    With no short version, the website video is used if it is 15 minutes or less.
 Everything posted is logged in social/posted.json, so nothing goes out twice.
 
 Modes (env MODE): dry-run (default: print, post nothing), check (list Buffer
@@ -22,13 +24,14 @@ UPLOAD = "https://uploads.buffer.com/uploads"
 WAT = dt.timezone(dt.timedelta(hours=1))
 X_MAX_SECONDS = 140
 X_MAX_IMAGES = 4
+SOCIAL_MAX_SECONDS = 15 * 60   # Instagram's longest video
 CATCH_UP_DAYS = 3          # a flyer missed by a late run still goes out within this many days
 MODE = os.environ.get("MODE", "dry-run")
 KEY = os.environ.get("BUFFER_API_KEY", "")
 ONLY_WEEK = os.environ.get("WEEK", "").strip()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORMS = ["linkedin", "x", "instagram"]
-CLIP_LINE = "The first 2 minutes are here; the full 10-minute session is on our website."
+CLIP_LINE = "The first 2 minutes are here; the full session is on our website."
 
 
 def log(*a): print(*a, flush=True)
@@ -169,6 +172,29 @@ def x_clip(src):
     return out
 
 
+def duration(path):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                             capture_output=True, text=True, check=True).stdout
+        return float(out.strip())
+    except Exception:
+        return None
+
+
+def social_video(n, rec):
+    """The short version for social media, or None if there isn't one yet."""
+    for rel in (rec.get("social"), f"video/wk{n:02d}-social.mp4"):
+        if rel and os.path.exists(os.path.join(ROOT, rel)):
+            return rel
+    full = rec.get("file")
+    if full and os.path.exists(os.path.join(ROOT, full)):
+        secs = duration(os.path.join(ROOT, full))
+        if secs is not None and secs <= SOCIAL_MAX_SECONDS:
+            return full
+        log(f"Week {n}: the website video is longer than 15 minutes; add video/wk{n:02d}-social.mp4 (the short version).")
+    return None
+
+
 def jobs(today, now):
     posts = load("social/posts.json")
     site = {w["n"]: w for w in load("data.json")["weeks"]}
@@ -197,10 +223,11 @@ def jobs(today, now):
             continue
         # recording: only once it is on the website, and never before its own flyer
         rec = (site.get(n, {}).get("res") or {}).get("rec") or {}
-        if rec.get("file") and os.path.exists(os.path.join(ROOT, rec["file"])):
+        short = social_video(n, rec) if not all(f"wk{n}-video-{p}" in done for p in PLATFORMS) else None
+        if short:
             for p in PLATFORMS:
                 if f"wk{n}-video-{p}" not in done:
-                    yield f"wk{n}-video-{p}", p, w["recording"][p], [("video", rec["file"], None)]
+                    yield f"wk{n}-video-{p}", p, w["recording"][p], [("video", short, None)]
         elif rec.get("url"):
             for p in PLATFORMS:
                 if f"wk{n}-video-{p}" not in done:
@@ -208,8 +235,8 @@ def jobs(today, now):
                     if p != "instagram":
                         text += f"\n\nRecording: {rec['url']}"
                     yield f"wk{n}-video-{p}", p, text, [("image", w["images"][p], None)]
-        elif d <= today:
-            log(f"Week {n}: video week, but its recording is not on the website yet, so the video is not posted.")
+        elif d <= today and not rec.get("file"):
+            log(f"Week {n}: video week, but its video is not on the website yet, so no video is posted.")
 
 
 def main():
