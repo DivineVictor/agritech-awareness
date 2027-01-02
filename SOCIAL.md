@@ -21,3 +21,7 @@ The workflow `.github/workflows/social-post.yml` posts to the Agritech Awareness
 6. To switch on automatic posting: Settings > Secrets and variables > Actions > Variables > New repository variable, name `POSTING_ENABLED`, value `true`. Until then, scheduled runs only print what they would post.
 
 To pause posting, set `POSTING_ENABLED` to `false`. To post one week by hand, run the workflow with mode `live` and that week's number.
+
+## One-off posts
+
+`social/posts.json` → `extras` holds posts outside the weekly plan. Each is handed to Buffer on its date (by the 09:00 run) and goes out at its own time. Now: the vision video on Tuesday 5 January 2027 at 12:00 Lagos time on all three (LinkedIn and X: `video/vision-v2.mp4`, 2 min 8 s, under X's 2 min 20 s; Instagram: `social/vision-reel.mp4`, the same video in a 9:16 frame for Reels).

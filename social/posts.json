@@ -739,5 +739,23 @@
     "x": "Watch: modelling climate risk. Climate scenarios, projected impacts and testing ways to adapt. The first 2 minutes are here; the full session is on our website.\n\nhttps://divinevictor.github.io/agritech-awareness/#week-30\n#ClimateRisk #Agritech2027"
    }
   }
+ ],
+ "extras": [
+  {
+   "key": "vision-video",
+   "title": "Vision video",
+   "date": "2027-01-05",
+   "time_wat": "12:00",
+   "text": {
+    "linkedin": "OUR VISION\nAgritech Awareness 2027\n\nMuch of Africa's farming, here in Nigeria too, is still done by hand. Technology is changing that: drones, sensors, satellites and smart models.\n\nAgritech Awareness is a year of learning how these tools work: one agricultural technology every Tuesday in 2027, in plain language, for students, researchers and agricultural professionals.\n\nWatch our vision, then follow along. Week 1 is out today.\n\nhttps://divinevictor.github.io/agritech-awareness/\n\n#Agritech2027 #AgriTech #FutureOfFarming #NigeriaAgriculture #AgritechAwareness",
+    "instagram": "OUR VISION\nAgritech Awareness 2027\n\nMuch of Africa's farming, here in Nigeria too, is still done by hand. Technology is changing that: drones, sensors, satellites and smart models.\n\nAgritech Awareness is a year of learning how these tools work: one agricultural technology every Tuesday in 2027, in plain language, for students, researchers and agricultural professionals.\n\nWatch our vision, then follow along. Week 1 is out today.\n\nMore on our website: link in bio.\n\n#Agritech2027 #AgriTech #FutureOfFarming #NigeriaAgriculture #AgritechAwareness",
+    "x": "Farming in Africa is changing. This is our vision for 2027: one agricultural technology every Tuesday, in plain language. Week 1 is out today.\n\nhttps://divinevictor.github.io/agritech-awareness/\n#Agritech2027 #AgriTech"
+   },
+   "video": {
+    "linkedin": "video/vision-v2.mp4",
+    "x": "video/vision-v2.mp4",
+    "instagram": "social/vision-reel.mp4"
+   }
+  }
  ]
 }

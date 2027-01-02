@@ -136,9 +136,12 @@ def instagram_reel_metadata():
     return _ig_meta
 
 
-def create_post(channel_id, text, assets, platform):
-    """assets: list of (kind, asset_id, title) in order; kind is image, video or document."""
-    due = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+def create_post(channel_id, text, assets, platform, when=None):
+    """assets: list of (kind, asset_id, title) in order; kind is image, video or document.
+    when: the time it should go out; Buffer holds it until then (at least 3 minutes from now)."""
+    soon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)
+    due = max(when.astimezone(dt.timezone.utc), soon) if when else soon
+    due = due.strftime("%Y-%m-%dT%H:%M:%S.000Z")
     inp = {"text": text, "channelId": channel_id, "schedulingType": "automatic", "mode": "customScheduled",
            "dueAt": due,
            "assets": [{kind: ({"id": aid, "title": title} if kind == "document" else {"id": aid})}
@@ -218,7 +221,7 @@ def jobs(today, now):
                     assets = [("image", f, None) for f in car["slides"][:X_MAX_IMAGES if p == "x" else 10]]
                 else:
                     assets = [("image", w["images"][p], None)]
-                yield f"wk{n}-flyer-{p}", p, w["flyer"][p], assets
+                yield f"wk{n}-flyer-{p}", p, w["flyer"][p], assets, None
         if not w["video"] or (due > now and not ONLY_WEEK):
             continue
         # recording: only once it is on the website, and never before its own flyer
@@ -227,16 +230,26 @@ def jobs(today, now):
         if short:
             for p in PLATFORMS:
                 if f"wk{n}-video-{p}" not in done:
-                    yield f"wk{n}-video-{p}", p, w["recording"][p], [("video", short, None)]
+                    yield f"wk{n}-video-{p}", p, w["recording"][p], [("video", short, None)], None
         elif rec.get("url"):
             for p in PLATFORMS:
                 if f"wk{n}-video-{p}" not in done:
                     text = w["recording"][p].replace(CLIP_LINE, "Watch the full session.")
                     if p != "instagram":
                         text += f"\n\nRecording: {rec['url']}"
-                    yield f"wk{n}-video-{p}", p, text, [("image", w["images"][p], None)]
+                    yield f"wk{n}-video-{p}", p, text, [("image", w["images"][p], None)], None
         elif d <= today and not rec.get("file"):
             log(f"Week {n}: video week, but its video is not on the website yet, so no video is posted.")
+    # one-off posts (such as the vision video): handed to Buffer on their day, to go out at their time
+    for e in posts.get("extras", []):
+        d = dt.date.fromisoformat(e["date"])
+        h, m = map(int, e["time_wat"].split(":"))
+        at = dt.datetime(d.year, d.month, d.day, h, m, tzinfo=WAT)
+        if ONLY_WEEK or not (0 <= (today - d).days <= CATCH_UP_DAYS):
+            continue
+        for p in PLATFORMS:
+            if f"{e['key']}-{p}" not in done:
+                yield f"{e['key']}-{p}", p, e["text"][p], [("video", e["video"][p], None)], at
 
 
 def main():
@@ -261,8 +274,9 @@ def main():
         return
     done = load("social/posted.json", {})
     failed = 0
-    for key, p, text, assets in todo:
-        log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + f")\n{text}\n")
+    for key, p, text, assets, when in todo:
+        log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + ")"
+            + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{text}\n")
         if MODE != "live":
             continue
         if p not in chs:
@@ -275,11 +289,11 @@ def main():
                 path = os.path.join(ROOT, rel)
                 f = x_clip(path) if (p == "x" and kind == "video") else path
                 ids.append((kind, upload_file(org, f), title))
-            pid = create_post(chs[p]["id"], text, ids, p)
+            pid = create_post(chs[p]["id"], text, ids, p, when)
             done[key] = {"post": pid, "at": dt.datetime.now(WAT).isoformat(timespec="minutes")}
             with open(os.path.join(ROOT, "social/posted.json"), "w") as fh:
                 json.dump(done, fh, indent=1, sort_keys=True)
-            log(f"  sent to Buffer (post {pid}); it goes out in about 3 minutes")
+            log(f"  sent to Buffer (post {pid}); " + (f"it goes out at {when:%H:%M} Lagos time" if when and when > dt.datetime.now(WAT) else "it goes out in about 3 minutes"))
         except Exception as e:
             failed += 1
             log(f"  FAILED: {e}")
