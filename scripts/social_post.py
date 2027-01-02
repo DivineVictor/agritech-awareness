@@ -364,6 +364,8 @@ def main():
                 path = os.path.join(ROOT, rel)
                 f = x_clip(path) if (p == "x" and kind == "video") else path
                 ids.append((kind, upload_file(org, f), title))
+            if os.environ.get("FORCE") == "1":
+                when = None   # a forced re-post goes out now
             pid = create_post(chs[p]["id"], text, ids, p, when, draft=(MODE == "draft"))
             if MODE == "draft":
                 log(f"  saved as a draft in Buffer (post {pid}); nothing published")
