@@ -322,6 +322,7 @@ body:not(.page) header .hb{visibility:hidden}
 
 
 /* articles */
+@media(min-width:561px){.tiles #artTile{grid-column:1/-1;min-height:160px}}
 body:not(.has-arts) .pagenext a[href="#articles"]{visibility:hidden}
 .arts{display:grid;gap:18px;margin-top:36px}
 .art{border:1px solid var(--line);background:#050505}
@@ -764,7 +765,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const fmt=d=>{const x=new Date(d+'T09:00:00+01:00');return 'Fri '+x.getUTCDate()+' '+MON[x.getUTCMonth()]+' '+x.getUTCFullYear()};
 function toast(m){const t=document.createElement('div');t.className='copied';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
 async function copy(text,html,label){try{if(html&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])}else{await navigator.clipboard.writeText(text)}toast(label+' copied')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(label+' copied')}catch(_){toast('Copy failed: select the text and copy it')}ta.remove()}}
-function plain(html){const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('li').forEach(li=>li.prepend('• '));d.querySelectorAll('a[href]').forEach(a=>a.append(' ('+a.href+')'));d.querySelectorAll('h2,h3,p,li').forEach(el=>el.append('\n'));d.querySelectorAll('h2,h3,p,ul,ol').forEach(el=>el.append('\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()}
+function plain(html){const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('ul>li').forEach(li=>li.prepend('• '));d.querySelectorAll('ol').forEach(ol=>[...ol.children].forEach((li,k)=>li.prepend((k+1)+'. ')));d.querySelectorAll('a[href]').forEach(a=>a.append(' ('+a.href+')'));d.querySelectorAll('h2,h3,p,li').forEach(el=>el.append('\n'));d.querySelectorAll('h2,h3,p,ul,ol').forEach(el=>el.append('\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()}
 let A=[];
 fetch('articles.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{articles:[]}).then(d=>{A=(d.articles||[]).filter(a=>a.show);if(!A.length)return;$('artTile').hidden=false;document.body.classList.add('has-arts');render()}).catch(()=>{});
 function render(){const today=new Date().toISOString().slice(0,10);const nx=A.find(a=>a.date>=today);
@@ -773,7 +774,7 @@ return `<article class="art${a===nx?' next':''}" id="${id}"><header><span class=
 ${ready?`${a.cover?`<img class="cover" loading="lazy" src="${a.cover}" alt="Cover image for ${esc(a.title)}">`:''}
 <div class="tools"><button class="solid" data-c="body" data-i="${i}">Copy article</button><button data-c="title" data-i="${i}">Copy title</button>${a.cover?`<a href="${a.cover}" download>Download cover</a>`:''}</div>
 <details><summary>Read the article</summary><div class="body">${a.body_html}</div></details>
-${a.x_thread&&a.x_thread.length?`<details><summary>X thread · ${a.x_thread.length} posts</summary><div class="xthread">${a.x_thread.map((p,j)=>`<div class="xpost"><small>Post ${j+1} of ${a.x_thread.length}</small><p id="${id}x${j}">${esc(p)}</p>${/\{LINK\}/.test(p)?`<input data-link="${i}" data-j="${j}" placeholder="Paste the LinkedIn article link here" aria-label="LinkedIn article link for post ${j+1}">`:''}<button data-c="x" data-i="${i}" data-j="${j}">Copy post ${j+1}</button></div>`).join('')}</div></details>`:''}`
+${a.x_thread&&a.x_thread.length?`<details><summary>X thread · ${a.x_thread.length} posts${a.x_draft?' · draft':''}</summary>${a.x_draft?'<p class="soon" style="padding:0 22px">Draft: not yet approved for posting.</p>':''}<div class="xthread">${a.x_thread.map((p,j)=>`<div class="xpost"><small>Post ${j+1} of ${a.x_thread.length}</small><p id="${id}x${j}">${esc(p)}</p>${/\{LINK\}/.test(p)?`<input data-link="${i}" data-j="${j}" placeholder="Paste the LinkedIn article link here" aria-label="LinkedIn article link for post ${j+1}">`:''}<button data-c="x" data-i="${i}" data-j="${j}">Copy post ${j+1}</button></div>`).join('')}</div></details>`:''}`
 :`<p class="soon">Coming on ${fmt(a.date)}.</p>`}</article>`}).join('')}
 const link={};
 box.addEventListener('input',e=>{const t=e.target.closest('[data-link]');if(!t)return;const a=A[+t.dataset.link];link[t.dataset.link]=t.value.trim();const j=+t.dataset.j;$('art'+t.dataset.link+'x'+j).textContent=a.x_thread[j].replace('{LINK}',link[t.dataset.link]||'{LINK}')});
