@@ -250,7 +250,7 @@ def social_video(n, rec):
 def jobs(today, now):
     posts = load("social/posts.json")
     site = {w["n"]: w for w in load("data.json")["weeks"]}
-    done = load("social/posted.json", {})
+    done = {} if os.environ.get("FORCE") == "1" and ONLY_WEEK else load("social/posted.json", {})
     hh, mm = map(int, posts["post_time_wat"].split(":"))
     for w in posts["weeks"]:
         n = w["n"]
@@ -328,6 +328,15 @@ def main():
                                   if c else "NOT CONNECTED in Buffer"))
         if MODE == "check":
             instagram_fields()
+            li = chs.get("linkedin")
+            if li:
+                try:
+                    r = gql("query($o: OrganizationId!, $c: [ChannelId!]) { posts(input: {organizationId: $o, filter: {channelIds: $c}}) "
+                            "{ edges { node { id status text sentAt } } } }", {"o": org, "c": [li["id"]]})
+                    for e in r["posts"]["edges"]:
+                        n = e["node"]; log("  linkedin post:", n["id"], n["status"], n.get("sentAt"), (n["text"] or "")[:60].replace("\n", " "))
+                except Exception as e:
+                    log("  (could not list LinkedIn posts)", str(e)[:300])
             return
     if MODE in ("publish-now", "status"):
         publish_now(org, read_only=(MODE == "status"))
