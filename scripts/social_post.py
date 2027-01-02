@@ -30,7 +30,7 @@ SOCIAL_MAX_SECONDS = 15 * 60   # Instagram's longest video
 CATCH_UP_DAYS = 3          # a flyer missed by a late run still goes out within this many days
 MODE = os.environ.get("MODE", "dry-run")
 KEY = os.environ.get("BUFFER_API_KEY", "").strip().strip("'\"").removeprefix("Bearer ").strip()
-ONLY_WEEK = os.environ.get("WEEK", "").strip()
+ONLY_WEEK, _, ONLY_PLATFORM = os.environ.get("WEEK", "").strip().partition("/")   # e.g. "1" or "1/instagram"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORMS = ["linkedin", "x", "instagram"]
 CLIP_LINE = "The first 2 minutes are here; the full session is on our website."
@@ -291,6 +291,8 @@ def main():
         return
     done = load("social/posted.json", {})
     failed = 0
+    if ONLY_PLATFORM:
+        todo = [t for t in todo if t[1] == ONLY_PLATFORM]
     for key, p, text, assets, when in todo:
         log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + ")"
             + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{text}\n")
