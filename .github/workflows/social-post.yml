@@ -14,7 +14,7 @@ on:
       mode:
         description: "dry-run (show only), check (list Buffer channels), draft (save to Buffer as drafts only) or live (post)"
         type: choice
-        options: [dry-run, check, draft, live]
+        options: [dry-run, check, draft, live, publish-now]
         default: dry-run
       week:
         description: "Optional: only this week number, or a one-off such as vision-video"

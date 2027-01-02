@@ -171,6 +171,41 @@ def create_post(channel_id, text, assets, platform, when=None, draft=False):
     return res["post"]["id"]
 
 
+def _fields(name, kind="inputFields"):
+    t = gql("query($n: String!) { __type(name: $n) { inputFields { name } fields { name } possibleTypes { name } } }",
+            {"n": name})["__type"] or {}
+    return [f["name"] for f in (t.get(kind) or [])]
+
+
+def publish_now(org):
+    """Publish at once the posts already handed to Buffer for ONLY_WEEK (e.g. vision-video)."""
+    done = load("social/posted.json", {})
+    keys = [k for k in done if k.startswith(ONLY_WEEK + "-") or k.startswith(f"wk{ONLY_WEEK}-")]
+    if not keys:
+        sys.exit(f"No logged posts for {ONLY_WEEK}.")
+    inp_fields = _fields("PublishPostNowInput")
+    post_fields = _fields("Post", "fields")
+    log("  PublishPostNowInput:", inp_fields)
+    idf = next((f for f in ("id", "postId") if f in inp_fields), inp_fields[0])
+    linkf = [f for f in ("status", "sentAt", "externalLink", "serviceLink", "link") if f in post_fields]
+    for k in keys:
+        pid = done[k]["post"]
+        q = "mutation($i: PublishPostNowInput!) { publishPostNow(input: $i) { __typename ... on MutationError { message } } }"
+        try:
+            r = gql(q, {"i": {idf: pid}})["publishPostNow"]
+            log(f"  {k}: {r}")
+        except Exception as e:
+            log(f"  {k}: FAILED {e}")
+    time.sleep(60)
+    for k in keys:
+        pid = done[k]["post"]
+        try:
+            r = gql("query($i: PostId!) { post(input: {id: $i}) { " + " ".join(linkf or ["id"]) + " } }", {"i": pid})
+            log(f"  {k} now: {r}")
+        except Exception as e:
+            log(f"  {k}: could not read back ({str(e)[:200]})")
+
+
 # ---------- what to post ----------
 def load(p, default=None):
     fp = os.path.join(ROOT, p)
@@ -275,7 +310,7 @@ def main():
     if MODE == "check":
         log("Automatic posting: " + ("ON" if os.environ.get("POSTING_ENABLED") == "true" else
                                      "OFF (set the repository variable POSTING_ENABLED to true)"))
-    if MODE in ("check", "live", "draft"):
+    if MODE in ("check", "live", "draft", "publish-now"):
         org = organization_id()
         chs = channels(org)
         for p in PLATFORMS:
@@ -285,6 +320,9 @@ def main():
         if MODE == "check":
             instagram_fields()
             return
+    if MODE == "publish-now":
+        publish_now(org)
+        return
     todo = list(jobs(today, now))
     if not todo:
         log("Nothing to post now.")
