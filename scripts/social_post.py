@@ -30,7 +30,7 @@ SOCIAL_MAX_SECONDS = 15 * 60   # Instagram's longest video
 CATCH_UP_DAYS = 3          # a flyer missed by a late run still goes out within this many days
 MODE = os.environ.get("MODE", "dry-run")
 KEY = os.environ.get("BUFFER_API_KEY", "").strip().strip("'\"").removeprefix("Bearer ").strip()
-ONLY_WEEK = os.environ.get("WEEK", "").strip()
+ONLY_WEEK, _, ONLY_PLATFORM = os.environ.get("WEEK", "").strip().partition("/")   # e.g. "1" or "1/instagram"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORMS = ["linkedin", "x", "instagram"]
 CLIP_LINE = "The first 2 minutes are here; the full session is on our website."
@@ -110,39 +110,42 @@ def wait_ready(org, asset):
     return asset["id"]
 
 
-_ig_meta = None
-def instagram_reel_metadata():
-    """Find, from the live schema, how to mark an Instagram video as a Reel."""
-    global _ig_meta
-    if _ig_meta is not None:
-        return _ig_meta
-    _ig_meta = {}
+_ig_fields = None
+def instagram_fields():
+    """Read, from the live schema, the Instagram post options (type enum, shouldShareToFeed)."""
+    global _ig_fields
+    if _ig_fields is not None:
+        return _ig_fields
+    _ig_fields = {"path": ["metadata", "instagram"], "types": [], "feed": True}
     try:
-        def fields(name):
-            return gql("query($n: String!) { __type(name: $n) { inputFields { name type { name kind ofType { name kind } } } "
+        def typ(name):
+            return gql("query($n: String!) { __type(name: $n) { inputFields { name type { name kind ofType { name kind ofType { name } } } } "
                        "enumValues { name } } }", {"n": name})["__type"] or {}
         def tname(f):
             t = f["type"]
-            return t["name"] or (t["ofType"] or {}).get("name")
-        cp = {f["name"]: f for f in fields("CreatePostInput").get("inputFields") or []}
-        if "metadata" not in cp:
-            return _ig_meta
-        md = {f["name"]: f for f in fields(tname(cp["metadata"])).get("inputFields") or []}
-        if "instagram" not in md:
-            return _ig_meta
-        ig = {f["name"]: f for f in fields(tname(md["instagram"])).get("inputFields") or []}
-        inner = {}
+            while t and not t.get("name"):
+                t = t.get("ofType")
+            return t and t["name"]
+        cp = {f["name"]: f for f in typ("CreatePostInput").get("inputFields") or []}
+        md = {f["name"]: f for f in typ(tname(cp["metadata"])).get("inputFields") or []}
+        ig = {f["name"]: f for f in typ(tname(md["instagram"])).get("inputFields") or []}
         if "type" in ig:
-            vals = [v["name"] for v in fields(tname(ig["type"])).get("enumValues") or []]
-            if "reel" in vals:
-                inner["type"] = "reel"
-        if "shouldShareToFeed" in ig:
-            inner["shouldShareToFeed"] = True
-        if inner:
-            _ig_meta = {"instagram": inner}
+            _ig_fields["types"] = [v["name"] for v in typ(tname(ig["type"])).get("enumValues") or []]
+        _ig_fields["feed"] = "shouldShareToFeed" in ig
+        log(f"  Instagram post options from Buffer: type {_ig_fields['types'] or '(not listed)'}, shouldShareToFeed {_ig_fields['feed']}")
     except Exception as e:
-        log("  (could not read Instagram post options; Buffer will use its default)", e)
-    return _ig_meta
+        log("  (could not read Instagram post options from Buffer's schema; using type post/reel)", str(e)[:200])
+    return _ig_fields
+
+
+def instagram_metadata(kind):
+    f = instagram_fields()
+    want = "reel" if kind == "video" else "post"
+    t = next((v for v in f["types"] if v.lower() == want), want)
+    inner = {"type": t}
+    if f["feed"]:
+        inner["shouldShareToFeed"] = True
+    return {"instagram": inner}
 
 
 def create_post(channel_id, text, assets, platform, when=None, draft=False):
@@ -158,10 +161,8 @@ def create_post(channel_id, text, assets, platform, when=None, draft=False):
     if draft:
         inp.update(mode="addToQueue", saveToDraft=True)
         inp.pop("dueAt")
-    if platform == "instagram" and assets[0][0] == "video":
-        meta = instagram_reel_metadata()
-        if meta:
-            inp["metadata"] = meta
+    if platform == "instagram":
+        inp["metadata"] = instagram_metadata(assets[0][0])
     q = """mutation($input: CreatePostInput!) { createPost(input: $input) {
         __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }"""
     res = gql(q, {"input": inp})["createPost"]
@@ -282,6 +283,7 @@ def main():
             log(f"  {p:9} -> " + (f"{c['name']} ({c['id']})" + (" [queue paused]" if c.get("isQueuePaused") else "")
                                   if c else "NOT CONNECTED in Buffer"))
         if MODE == "check":
+            instagram_fields()
             return
     todo = list(jobs(today, now))
     if not todo:
@@ -289,6 +291,8 @@ def main():
         return
     done = load("social/posted.json", {})
     failed = 0
+    if ONLY_PLATFORM:
+        todo = [t for t in todo if t[1] == ONLY_PLATFORM]
     for key, p, text, assets, when in todo:
         log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + ")"
             + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{text}\n")
