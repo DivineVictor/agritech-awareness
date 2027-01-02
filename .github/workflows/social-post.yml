@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: "0 8 * * 2"      # Tuesdays 08:00 UTC = 09:00 Lagos
     - cron: "0 14 * * 2"     # second try on Tuesdays, in case the first run was late or failed
+    - cron: "0 8 * * 5"      # Fridays 09:00 Lagos: hands the week's X thread to Buffer (it goes out at its own time)
+    - cron: "0 14 * * 5"     # second try on Fridays
   push:
     branches: [main]
     paths: ["data.json", "video/**"]

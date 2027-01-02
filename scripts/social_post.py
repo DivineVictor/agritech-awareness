@@ -33,6 +33,7 @@ KEY = os.environ.get("BUFFER_API_KEY", "").strip().strip("'\"").removeprefix("Be
 ONLY_WEEK, _, ONLY_PLATFORM = os.environ.get("WEEK", "").strip().partition("/")   # e.g. "1" or "1/instagram"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORMS = ["linkedin", "x", "instagram"]
+SITE_URL = "https://divinevictor.github.io/agritech-awareness/"
 CLIP_LINE = "The first 2 minutes are here; the full session is on our website."
 
 
@@ -146,6 +147,28 @@ def instagram_metadata(kind):
     if f["feed"]:
         inner["shouldShareToFeed"] = True
     return {"instagram": inner}
+
+
+def create_thread(channel_id, items, when=None, draft=False, first_image=None):
+    """An X thread: items are the post texts in order; each replies to the one before.
+    first_image: an uploaded image asset id for post 1 (the article cover)."""
+    soon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)
+    due = (max(when.astimezone(dt.timezone.utc), soon) if when else soon).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    inp = {"text": items[0], "channelId": channel_id, "schedulingType": "automatic", "mode": "customScheduled",
+           "dueAt": due, "metadata": {"twitter": {"thread": [
+               {"text": t, **({"assets": [{"image": {"id": first_image}}]} if i == 0 and first_image else {})}
+               for i, t in enumerate(items)]}}}
+    if first_image:
+        inp["assets"] = [{"image": {"id": first_image}}]
+    if draft:
+        inp.update(mode="addToQueue", saveToDraft=True)
+        inp.pop("dueAt")
+    q = """mutation($input: CreatePostInput!) { createPost(input: $input) {
+        __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }"""
+    res = gql(q, {"input": inp})["createPost"]
+    if res.get("__typename") != "PostActionSuccess":
+        raise RuntimeError(res.get("message") or json.dumps(res))
+    return res["post"]["id"]
 
 
 def create_post(channel_id, text, assets, platform, when=None, draft=False):
@@ -289,6 +312,18 @@ def jobs(today, now):
                     yield f"wk{n}-video-{p}", p, text, [("image", w["images"][p], None)], None
         elif d <= today and not rec.get("file"):
             log(f"Week {n}: video week, but its video is not on the website yet, so no video is posted.")
+    # X threads for the Friday LinkedIn articles (social/threads.json): only ones marked approved
+    for t in (load("social/threads.json", {}) or {}).get("threads", []):
+        if not t.get("approved") and not (MODE in ("draft", "dry-run") and ONLY_WEEK == t["key"]):
+            continue
+        d = dt.date.fromisoformat(t["date"])
+        h, m = map(int, t["time_wat"].split(":"))
+        at = dt.datetime(d.year, d.month, d.day, h, m, tzinfo=WAT)
+        if (ONLY_WEEK and ONLY_WEEK != t["key"]) or (not ONLY_WEEK and not (0 <= (today - d).days <= CATCH_UP_DAYS)):
+            continue
+        if f"{t['key']}-x" not in done:
+            link = t.get("link") or SITE_URL
+            yield f"{t['key']}-x", "x", [x.replace("{link}", link) for x in t["posts"]], [("thread", t.get("image"), None)], at
     # one-off posts (such as the vision video): handed to Buffer on their day, to go out at their time
     for e in posts.get("extras", []):
         d = dt.date.fromisoformat(e["date"])
@@ -350,8 +385,9 @@ def main():
     if ONLY_PLATFORM:
         todo = [t for t in todo if t[1] == ONLY_PLATFORM]
     for key, p, text, assets, when in todo:
+        shown = "\n--- next post in thread ---\n".join(text) if isinstance(text, list) else text
         log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + ")"
-            + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{text}\n")
+            + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{shown}\n")
         if MODE not in ("live", "draft"):
             continue
         if p not in chs:
@@ -359,6 +395,19 @@ def main():
             failed += 1
             continue
         try:
+            if assets[0][0] == "thread":
+                if os.environ.get("FORCE") == "1":
+                    when = None
+                img = upload_file(org, os.path.join(ROOT, assets[0][1])) if assets[0][1] else None
+                pid = create_thread(chs[p]["id"], text, when, draft=(MODE == "draft"), first_image=img)
+                if MODE == "draft":
+                    log(f"  saved as a draft in Buffer (post {pid}); nothing published")
+                    continue
+                done[key] = {"post": pid, "at": dt.datetime.now(WAT).isoformat(timespec="minutes")}
+                with open(os.path.join(ROOT, "social/posted.json"), "w") as fh:
+                    json.dump(done, fh, indent=1, sort_keys=True)
+                log(f"  sent to Buffer (post {pid})" + (f"; it goes out at {when:%Y-%m-%d %H:%M} Lagos time" if when else ""))
+                continue
             ids = []
             for kind, rel, title in assets:
                 path = os.path.join(ROOT, rel)
