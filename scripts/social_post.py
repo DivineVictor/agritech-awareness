@@ -14,7 +14,9 @@ Run by .github/workflows/social-post.yml. The website is the source of truth:
 Everything posted is logged in social/posted.json, so nothing goes out twice.
 
 Modes (env MODE): dry-run (default: print, post nothing), check (list Buffer
-channels), live (post).
+channels and whether automatic posting is on), draft (send the chosen week to
+Buffer as drafts only: nothing is published or logged), live (post).
+WEEK may be a week number or the key of a one-off post, such as vision-video.
 """
 import base64, datetime as dt, json, os, subprocess, sys, tempfile, time
 import urllib.error, urllib.request
@@ -143,7 +145,7 @@ def instagram_reel_metadata():
     return _ig_meta
 
 
-def create_post(channel_id, text, assets, platform, when=None):
+def create_post(channel_id, text, assets, platform, when=None, draft=False):
     """assets: list of (kind, asset_id, title) in order; kind is image, video or document.
     when: the time it should go out; Buffer holds it until then (at least 3 minutes from now)."""
     soon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)
@@ -153,6 +155,9 @@ def create_post(channel_id, text, assets, platform, when=None):
            "dueAt": due,
            "assets": [{kind: ({"id": aid, "title": title} if kind == "document" else {"id": aid})}
                       for kind, aid, title in assets]}
+    if draft:
+        inp.update(mode="addToQueue", saveToDraft=True)
+        inp.pop("dueAt")
     if platform == "instagram" and assets[0][0] == "video":
         meta = instagram_reel_metadata()
         if meta:
@@ -213,7 +218,7 @@ def jobs(today, now):
     for w in posts["weeks"]:
         n = w["n"]
         if ONLY_WEEK and str(n) != ONLY_WEEK:
-            continue
+            continue  # (a one-off key matches no week)
         d = dt.date.fromisoformat(w["date"])
         due = dt.datetime(d.year, d.month, d.day, hh, mm, tzinfo=WAT)
         # weekly post: on its Tuesday from the posting time, or a few days late if a run was missed
@@ -252,7 +257,7 @@ def jobs(today, now):
         d = dt.date.fromisoformat(e["date"])
         h, m = map(int, e["time_wat"].split(":"))
         at = dt.datetime(d.year, d.month, d.day, h, m, tzinfo=WAT)
-        if ONLY_WEEK or not (0 <= (today - d).days <= CATCH_UP_DAYS):
+        if (ONLY_WEEK and ONLY_WEEK != e["key"]) or (not ONLY_WEEK and not (0 <= (today - d).days <= CATCH_UP_DAYS)):
             continue
         for p in PLATFORMS:
             if f"{e['key']}-{p}" not in done:
@@ -266,7 +271,10 @@ def main():
     if MODE != "dry-run" and not KEY:
         sys.exit("BUFFER_API_KEY secret is not set. Add it under Settings > Secrets and variables > Actions.")
     org = chs = None
-    if MODE in ("check", "live"):
+    if MODE == "check":
+        log("Automatic posting: " + ("ON" if os.environ.get("POSTING_ENABLED") == "true" else
+                                     "OFF (set the repository variable POSTING_ENABLED to true)"))
+    if MODE in ("check", "live", "draft"):
         org = organization_id()
         chs = channels(org)
         for p in PLATFORMS:
@@ -284,7 +292,7 @@ def main():
     for key, p, text, assets, when in todo:
         log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + ")"
             + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{text}\n")
-        if MODE != "live":
+        if MODE not in ("live", "draft"):
             continue
         if p not in chs:
             log(f"  skipped: no {p} channel connected in Buffer")
@@ -296,7 +304,10 @@ def main():
                 path = os.path.join(ROOT, rel)
                 f = x_clip(path) if (p == "x" and kind == "video") else path
                 ids.append((kind, upload_file(org, f), title))
-            pid = create_post(chs[p]["id"], text, ids, p, when)
+            pid = create_post(chs[p]["id"], text, ids, p, when, draft=(MODE == "draft"))
+            if MODE == "draft":
+                log(f"  saved as a draft in Buffer (post {pid}); nothing published")
+                continue
             done[key] = {"post": pid, "at": dt.datetime.now(WAT).isoformat(timespec="minutes")}
             with open(os.path.join(ROOT, "social/posted.json"), "w") as fh:
                 json.dump(done, fh, indent=1, sort_keys=True)
