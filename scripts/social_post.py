@@ -314,6 +314,14 @@ def main():
     if MODE in ("check", "live", "draft", "publish-now", "status"):
         org = organization_id()
         chs = channels(org)
+        try:
+            cf = _fields("Channel", "fields")
+            extra = [f for f in ("type", "displayName", "serviceId", "isDisconnected", "url", "externalLink") if f in cf]
+            if extra:
+                for c in gql("query($o: OrganizationId!) { channels(input: {organizationId: $o}) { id service " + " ".join(extra) + " } }", {"o": org})["channels"]:
+                    log("  channel:", c)
+        except Exception as e:
+            log("  (channel details unavailable)", str(e)[:200])
         for p in PLATFORMS:
             c = chs.get(p)
             log(f"  {p:9} -> " + (f"{c['name']} ({c['id']})" + (" [queue paused]" if c.get("isQueuePaused") else "")
