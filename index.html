@@ -320,6 +320,39 @@ header .hb{display:inline-flex}.brand span{display:inline!important}
 body:not(.page) header .hb{visibility:hidden}
 @media(max-width:600px){.hero-text{padding-bottom:28px}.hero .intro{font-size:15px}section{padding:56px 0}}
 
+
+/* articles */
+body:not(.has-arts) .pagenext a[href="#articles"]{visibility:hidden}
+.arts{display:grid;gap:18px;margin-top:36px}
+.art{border:1px solid var(--line);background:#050505}
+.art>header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;padding:20px 22px;align-items:baseline;position:static;background:none;backdrop-filter:none;border:0}
+.art .no{font-family:var(--serif);color:var(--red);font-size:22px;grid-row:1/4}
+.art .dt{color:var(--mute);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.art h3{font-size:clamp(20px,2.2vw,26px)}
+.art .ds{color:#c9c9c9;font-size:15px}
+.art.next{border-color:var(--red)}
+.art .tag{display:inline-block;margin-left:8px;color:var(--red);font-size:12px;letter-spacing:.12em}
+.art .cover{display:block;width:calc(100% - 44px);max-width:560px;aspect-ratio:16/9;object-fit:cover;margin:0 22px 4px;border:1px solid var(--line)}
+.art .tools{display:flex;flex-wrap:wrap;gap:10px;padding:18px 22px;border-top:1px solid var(--line)}
+.art .tools button,.art .tools a,.xpost button{min-height:44px;padding:0 16px;border:1px solid #444;background:none;color:var(--ink);font:inherit;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.art .tools button:hover,.art .tools a:hover,.xpost button:hover{border-color:var(--red)}
+.art .tools .solid{background:var(--red);border-color:var(--red)}
+.art details{border-top:1px solid var(--line)}
+.art summary{padding:16px 22px;cursor:pointer;color:var(--mute);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.art .body{padding:4px 22px 24px;max-width:72ch;color:#ddd;line-height:1.65}
+.js .art .body h2{clip-path:none}.js .art .body h2::after{display:none}
+.art .body h2,.art .body h3{margin:22px 0 8px;font-size:20px}
+.art .body p,.art .body ul,.art .body ol{margin:0 0 12px}
+.art .body a{color:var(--ink)}
+.xthread{padding:4px 22px 22px;display:grid;gap:12px}
+.xpost{border:1px solid var(--line);padding:14px 16px;display:grid;gap:10px;justify-items:start}
+.xpost input{max-width:520px}
+.xpost p{margin:0;white-space:pre-wrap;color:#ddd;font-size:15px}
+.xpost small{color:var(--mute)}
+.xpost input{min-height:44px;background:#0d0d0d;border:1px solid #333;color:var(--ink);padding:0 12px;font:inherit;font-size:14px;width:100%}
+.art .soon{padding:0 22px 20px;color:var(--mute);font-size:14px}
+.copied{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--red);color:var(--ink);padding:12px 18px;z-index:80;font-size:14px}
+
 /* resource room */
 .room{max-width:none;width:100vw;height:100dvh;max-height:none;margin:0;background:#000;overflow:auto;overscroll-behavior:contain}
 .room::backdrop{background:#000}
@@ -417,6 +450,7 @@ body:not(.page) header .hb{visibility:hidden}
     <a class="tile" href="#videos" style="--bg:url(decks/w10-01.jpg)"><b>04</b><span><strong>Video sessions</strong><small>Ten-minute sessions with slides and plans</small></span><i aria-hidden="true">→</i></a>
     <a class="tile" href="#facilitator" style="--bg:url(img/facilitators-pair.jpg);--pos:center 20%"><b>05</b><span><strong>Facilitators</strong><small>Divine Victor and Adeoye Moses</small></span><i aria-hidden="true">→</i></a>
     <a class="tile" href="#universities" style="--bg:url(img/outreach-oau.jpg)"><b>06</b><span><strong>Universities</strong><small>Free Zoom talks for OOU, OAU, UI, FUNAAB and FUTA</small></span><i aria-hidden="true">→</i></a>
+    <a class="tile" href="#articles" id="artTile" hidden style="--bg:url(img/hero1.jpg)"><b>07</b><span><strong>Articles</strong><small>Friday articles, ready to copy to LinkedIn and X</small></span><i aria-hidden="true">→</i></a>
   </nav>
 </div></section>
 
@@ -449,6 +483,11 @@ body:not(.page) header .hb{visibility:hidden}
   </div>
 </div></section>
 
+<section id="articles"><div class="wrap">
+  <h2>Articles</h2>
+  <p class="lead">A longer read every second Friday. Each article is posted on our LinkedIn Page, with a short thread on X that points to it.</p>
+  <div class="arts" id="arts"></div>
+</div></section>
 <section id="dji"><div class="wrap dji">
   <div class="dji-art" id="djiPlayer"></div>
   <div>
@@ -718,10 +757,36 @@ $('rBack').addEventListener('click',()=>{room.close()});
 room.addEventListener('close',()=>{if(ROUTE.test(location.hash.slice(1))){history.replaceState(null,'',location.pathname+location.search+(CUR_PAGE?'#'+CUR_PAGE:''));if(CUR_PAGE)showPage()}});
 $('rPrev').addEventListener('click',e=>go(e.currentTarget.dataset.to));$('rNext').addEventListener('click',e=>go(e.currentTarget.dataset.to));
 addEventListener('hashchange',route);
+
+/* ---- articles ---- */
+(()=>{const box=$('arts');if(!box)return;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=d=>{const x=new Date(d+'T09:00:00+01:00');return 'Fri '+x.getUTCDate()+' '+MON[x.getUTCMonth()]+' '+x.getUTCFullYear()};
+function toast(m){const t=document.createElement('div');t.className='copied';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+async function copy(text,html,label){try{if(html&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])}else{await navigator.clipboard.writeText(text)}toast(label+' copied')}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(label+' copied')}catch(_){toast('Copy failed: select the text and copy it')}ta.remove()}}
+function plain(html){const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('li').forEach(li=>li.prepend('• '));d.querySelectorAll('a[href]').forEach(a=>a.append(' ('+a.href+')'));d.querySelectorAll('h2,h3,p,li').forEach(el=>el.append('\n'));d.querySelectorAll('h2,h3,p,ul,ol').forEach(el=>el.append('\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()}
+let A=[];
+fetch('articles.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{articles:[]}).then(d=>{A=(d.articles||[]).filter(a=>a.show);if(!A.length)return;$('artTile').hidden=false;document.body.classList.add('has-arts');render()}).catch(()=>{});
+function render(){const today=new Date().toISOString().slice(0,10);const nx=A.find(a=>a.date>=today);
+box.innerHTML=A.map((a,i)=>{const ready=a.approved&&a.body_html;const id='art'+i;
+return `<article class="art${a===nx?' next':''}" id="${id}"><header><span class="no">${String(a.n).padStart(2,'0')}</span><span class="dt">${fmt(a.date)}${a===nx?'<span class="tag">NEXT</span>':''}</span><h3>${esc(a.title)}</h3>${a.desc?`<span class="ds">${esc(a.desc)}</span>`:''}</header>
+${ready?`${a.cover?`<img class="cover" loading="lazy" src="${a.cover}" alt="Cover image for ${esc(a.title)}">`:''}
+<div class="tools"><button class="solid" data-c="body" data-i="${i}">Copy article</button><button data-c="title" data-i="${i}">Copy title</button>${a.cover?`<a href="${a.cover}" download>Download cover</a>`:''}</div>
+<details><summary>Read the article</summary><div class="body">${a.body_html}</div></details>
+${a.x_thread&&a.x_thread.length?`<details><summary>X thread · ${a.x_thread.length} posts</summary><div class="xthread">${a.x_thread.map((p,j)=>`<div class="xpost"><small>Post ${j+1} of ${a.x_thread.length}</small><p id="${id}x${j}">${esc(p)}</p>${/\{LINK\}/.test(p)?`<input data-link="${i}" data-j="${j}" placeholder="Paste the LinkedIn article link here" aria-label="LinkedIn article link for post ${j+1}">`:''}<button data-c="x" data-i="${i}" data-j="${j}">Copy post ${j+1}</button></div>`).join('')}</div></details>`:''}`
+:`<p class="soon">Coming on ${fmt(a.date)}.</p>`}</article>`}).join('')}
+const link={};
+box.addEventListener('input',e=>{const t=e.target.closest('[data-link]');if(!t)return;const a=A[+t.dataset.link];link[t.dataset.link]=t.value.trim();const j=+t.dataset.j;$('art'+t.dataset.link+'x'+j).textContent=a.x_thread[j].replace('{LINK}',link[t.dataset.link]||'{LINK}')});
+box.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const a=A[+b.dataset.i];
+ if(b.dataset.c==='title')copy(a.title,null,'Title');
+ else if(b.dataset.c==='body')copy(plain(a.body_html),a.body_html,'Article');
+ else{const j=+b.dataset.j;let t=a.x_thread[j];if(/\{LINK\}/.test(t)){const l=link[b.dataset.i];if(!l){toast('Paste the LinkedIn link first');return}t=t.replace('{LINK}',l)}copy(t,null,'Post '+(j+1))}});
+})();
+
 /* ---- pages ---- */
-(()=>{const ids=['themes','calendar','flyers','videos','facilitator','universities'];
-const names={themes:'Themes',calendar:'Calendar',flyers:'Flyers',videos:'Video sessions',facilitator:'Facilitators',universities:'Universities'};
-ids.forEach((id,i)=>{const sec=$(id);if(!sec)return;const w=sec.querySelector('.wrap');
+(()=>{const ids=['themes','calendar','flyers','videos','facilitator','universities','articles'];
+const names={themes:'Themes',calendar:'Calendar',flyers:'Flyers',videos:'Video sessions',facilitator:'Facilitators',universities:'Universities',articles:'Articles'};
+ids.forEach((id,i)=>{const sec=$(id);if(!sec)return;sec.dataset.ch=String(i+1).padStart(2,'0');const w=sec.querySelector('.wrap');
 w.insertAdjacentHTML('afterbegin',`<div class="pagebar"><a href="#top">← All sections</a><span class="kicker" style="margin:0">${String(i+1).padStart(2,'0')} / ${String(ids.length).padStart(2,'0')}</span></div>`);
 const pv=ids[i-1],nx=ids[i+1];w.insertAdjacentHTML('beforeend',`<div class="pagenext">${pv?`<a href="#${pv}"><small>Previous</small>${names[pv]}</a>`:'<span></span>'}${nx?`<a href="#${nx}"><small>Next</small>${names[nx]}</a>`:`<a href="#top"><small>Back to</small>All sections</a>`}</div>`)});
 window.CUR_PAGE='';
