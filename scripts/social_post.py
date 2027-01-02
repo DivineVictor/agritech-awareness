@@ -177,7 +177,7 @@ def _fields(name, kind="inputFields"):
     return [f["name"] for f in (t.get(kind) or [])]
 
 
-def publish_now(org):
+def publish_now(org, read_only=False):
     """Publish at once the posts already handed to Buffer for ONLY_WEEK (e.g. vision-video)."""
     done = load("social/posted.json", {})
     keys = [k for k in done if k.startswith(ONLY_WEEK + "-") or k.startswith(f"wk{ONLY_WEEK}-")]
@@ -188,7 +188,7 @@ def publish_now(org):
     log("  PublishPostNowInput:", inp_fields)
     idf = next((f for f in ("id", "postId") if f in inp_fields), inp_fields[0])
     linkf = [f for f in ("status", "sentAt", "externalLink", "serviceLink", "link") if f in post_fields]
-    for k in keys:
+    for k in keys if not read_only else []:
         pid = done[k]["post"]
         q = "mutation($i: PublishPostNowInput!) { publishPostNow(input: $i) { __typename ... on MutationError { message } } }"
         try:
@@ -196,7 +196,8 @@ def publish_now(org):
             log(f"  {k}: {r}")
         except Exception as e:
             log(f"  {k}: FAILED {e}")
-    time.sleep(60)
+    if not read_only:
+        time.sleep(60)
     for k in keys:
         pid = done[k]["post"]
         try:
@@ -310,7 +311,7 @@ def main():
     if MODE == "check":
         log("Automatic posting: " + ("ON" if os.environ.get("POSTING_ENABLED") == "true" else
                                      "OFF (set the repository variable POSTING_ENABLED to true)"))
-    if MODE in ("check", "live", "draft", "publish-now"):
+    if MODE in ("check", "live", "draft", "publish-now", "status"):
         org = organization_id()
         chs = channels(org)
         for p in PLATFORMS:
@@ -320,8 +321,8 @@ def main():
         if MODE == "check":
             instagram_fields()
             return
-    if MODE == "publish-now":
-        publish_now(org)
+    if MODE in ("publish-now", "status"):
+        publish_now(org, read_only=(MODE == "status"))
         return
     todo = list(jobs(today, now))
     if not todo:
