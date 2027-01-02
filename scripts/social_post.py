@@ -17,7 +17,7 @@ Modes (env MODE): dry-run (default: print, post nothing), check (list Buffer
 channels), live (post).
 """
 import base64, datetime as dt, json, os, subprocess, sys, tempfile, time
-import urllib.request
+import urllib.error, urllib.request
 
 API = "https://api.buffer.com"
 UPLOAD = "https://uploads.buffer.com/uploads"
@@ -27,7 +27,7 @@ X_MAX_IMAGES = 4
 SOCIAL_MAX_SECONDS = 15 * 60   # Instagram's longest video
 CATCH_UP_DAYS = 3          # a flyer missed by a late run still goes out within this many days
 MODE = os.environ.get("MODE", "dry-run")
-KEY = os.environ.get("BUFFER_API_KEY", "")
+KEY = os.environ.get("BUFFER_API_KEY", "").strip().strip("'\"").removeprefix("Bearer ").strip()
 ONLY_WEEK = os.environ.get("WEEK", "").strip()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORMS = ["linkedin", "x", "instagram"]
@@ -40,9 +40,16 @@ def log(*a): print(*a, flush=True)
 # ---------- Buffer API ----------
 def gql(query, variables=None):
     req = urllib.request.Request(API, json.dumps({"query": query, "variables": variables or {}}).encode(),
-                                 {"Content-Type": "application/json", "Authorization": f"Bearer {KEY}"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        out = json.load(r)
+                                 {"Content-Type": "application/json", "Authorization": f"Bearer {KEY}",
+                                  "User-Agent": "agritech-awareness-poster/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            out = json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            sys.exit("Buffer refused the API key (401). Create a new key at publish.buffer.com/settings/api "
+                     "and save it again as the BUFFER_API_KEY secret, with nothing else around it.")
+        raise
     if out.get("errors"):
         raise RuntimeError(json.dumps(out["errors"])[:800])
     return out["data"]
