@@ -1,0 +1,16 @@
+{
+ "_how": "One entry per Friday article: key, date, time_wat (Lagos), approved, posts (each under 280 characters), image (cover for post 1, a path in this repo), optional link (replaces {link}). Only entries with approved: true are posted; each is handed to Buffer on its day (Buffer Free holds one X thread at a time).",
+ "threads": [
+  {
+   "key": "test-thread",
+   "date": "2027-01-01",
+   "time_wat": "12:00",
+   "approved": false,
+   "posts": [
+    "Test thread, post 1 of 2. This is a draft to check that Buffer builds X threads correctly.",
+    "Test thread, post 2 of 2. Link: {link}"
+   ],
+   "image": "social/wk01-square.jpg"
+  }
+ ]
+}

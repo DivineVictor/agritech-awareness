@@ -6,6 +6,8 @@ on:
   schedule:
     - cron: "0 8 * * 2"      # Tuesdays 08:00 UTC = 09:00 Lagos
     - cron: "0 14 * * 2"     # second try on Tuesdays, in case the first run was late or failed
+    - cron: "0 8 * * 5"      # Fridays 09:00 Lagos: hands the week's X thread to Buffer (it goes out at its own time)
+    - cron: "0 14 * * 5"     # second try on Fridays
   push:
     branches: [main]
     paths: ["data.json", "video/**"]
@@ -14,11 +16,15 @@ on:
       mode:
         description: "dry-run (show only), check (list Buffer channels), draft (save to Buffer as drafts only) or live (post)"
         type: choice
-        options: [dry-run, check, draft, live]
+        options: [dry-run, check, draft, live, publish-now, status]
         default: dry-run
       week:
         description: "Optional: only this week number, or a one-off such as vision-video"
         required: false
+      force:
+        description: "Post the chosen week again even if it is in the log (for a newly connected account)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,6 +47,7 @@ jobs:
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (vars.POSTING_ENABLED == 'true' && 'live' || 'dry-run') }}
           WEEK: ${{ inputs.week }}
           POSTING_ENABLED: ${{ vars.POSTING_ENABLED }}
+          FORCE: ${{ inputs.force && '1' || '' }}
           BUFFER_LINKEDIN_CHANNEL_ID: ${{ vars.BUFFER_LINKEDIN_CHANNEL_ID }}
           BUFFER_X_CHANNEL_ID: ${{ vars.BUFFER_X_CHANNEL_ID }}
           BUFFER_INSTAGRAM_CHANNEL_ID: ${{ vars.BUFFER_INSTAGRAM_CHANNEL_ID }}

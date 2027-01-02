@@ -33,6 +33,7 @@ KEY = os.environ.get("BUFFER_API_KEY", "").strip().strip("'\"").removeprefix("Be
 ONLY_WEEK, _, ONLY_PLATFORM = os.environ.get("WEEK", "").strip().partition("/")   # e.g. "1" or "1/instagram"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORMS = ["linkedin", "x", "instagram"]
+SITE_URL = "https://divinevictor.github.io/agritech-awareness/"
 CLIP_LINE = "The first 2 minutes are here; the full session is on our website."
 
 
@@ -148,6 +149,28 @@ def instagram_metadata(kind):
     return {"instagram": inner}
 
 
+def create_thread(channel_id, items, when=None, draft=False, first_image=None):
+    """An X thread: items are the post texts in order; each replies to the one before.
+    first_image: an uploaded image asset id for post 1 (the article cover)."""
+    soon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=3)
+    due = (max(when.astimezone(dt.timezone.utc), soon) if when else soon).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    inp = {"text": items[0], "channelId": channel_id, "schedulingType": "automatic", "mode": "customScheduled",
+           "dueAt": due, "metadata": {"twitter": {"thread": [
+               {"text": t, **({"assets": [{"image": {"id": first_image}}]} if i == 0 and first_image else {})}
+               for i, t in enumerate(items)]}}}
+    if first_image:
+        inp["assets"] = [{"image": {"id": first_image}}]
+    if draft:
+        inp.update(mode="addToQueue", saveToDraft=True)
+        inp.pop("dueAt")
+    q = """mutation($input: CreatePostInput!) { createPost(input: $input) {
+        __typename ... on PostActionSuccess { post { id } } ... on MutationError { message } } }"""
+    res = gql(q, {"input": inp})["createPost"]
+    if res.get("__typename") != "PostActionSuccess":
+        raise RuntimeError(res.get("message") or json.dumps(res))
+    return res["post"]["id"]
+
+
 def create_post(channel_id, text, assets, platform, when=None, draft=False):
     """assets: list of (kind, asset_id, title) in order; kind is image, video or document.
     when: the time it should go out; Buffer holds it until then (at least 3 minutes from now)."""
@@ -169,6 +192,42 @@ def create_post(channel_id, text, assets, platform, when=None, draft=False):
     if res.get("__typename") != "PostActionSuccess":
         raise RuntimeError(res.get("message") or json.dumps(res))
     return res["post"]["id"]
+
+
+def _fields(name, kind="inputFields"):
+    t = gql("query($n: String!) { __type(name: $n) { inputFields { name } fields { name } possibleTypes { name } } }",
+            {"n": name})["__type"] or {}
+    return [f["name"] for f in (t.get(kind) or [])]
+
+
+def publish_now(org, read_only=False):
+    """Publish at once the posts already handed to Buffer for ONLY_WEEK (e.g. vision-video)."""
+    done = load("social/posted.json", {})
+    keys = [k for k in done if k.startswith(ONLY_WEEK + "-") or k.startswith(f"wk{ONLY_WEEK}-")]
+    if not keys:
+        sys.exit(f"No logged posts for {ONLY_WEEK}.")
+    inp_fields = _fields("PublishPostNowInput")
+    post_fields = _fields("Post", "fields")
+    log("  PublishPostNowInput:", inp_fields)
+    idf = next((f for f in ("id", "postId") if f in inp_fields), inp_fields[0])
+    linkf = [f for f in ("status", "sentAt", "externalLink", "serviceLink", "link") if f in post_fields]
+    for k in keys if not read_only else []:
+        pid = done[k]["post"]
+        q = "mutation($i: PublishPostNowInput!) { publishPostNow(input: $i) { __typename ... on MutationError { message } } }"
+        try:
+            r = gql(q, {"i": {idf: pid}})["publishPostNow"]
+            log(f"  {k}: {r}")
+        except Exception as e:
+            log(f"  {k}: FAILED {e}")
+    if not read_only:
+        time.sleep(60)
+    for k in keys:
+        pid = done[k]["post"]
+        try:
+            r = gql("query($i: PostId!) { post(input: {id: $i}) { " + " ".join(linkf or ["id"]) + " } }", {"i": pid})
+            log(f"  {k} now: {r}")
+        except Exception as e:
+            log(f"  {k}: could not read back ({str(e)[:200]})")
 
 
 # ---------- what to post ----------
@@ -214,7 +273,7 @@ def social_video(n, rec):
 def jobs(today, now):
     posts = load("social/posts.json")
     site = {w["n"]: w for w in load("data.json")["weeks"]}
-    done = load("social/posted.json", {})
+    done = {} if os.environ.get("FORCE") == "1" and ONLY_WEEK else load("social/posted.json", {})
     hh, mm = map(int, posts["post_time_wat"].split(":"))
     for w in posts["weeks"]:
         n = w["n"]
@@ -253,6 +312,18 @@ def jobs(today, now):
                     yield f"wk{n}-video-{p}", p, text, [("image", w["images"][p], None)], None
         elif d <= today and not rec.get("file"):
             log(f"Week {n}: video week, but its video is not on the website yet, so no video is posted.")
+    # X threads for the Friday LinkedIn articles (social/threads.json): only ones marked approved
+    for t in (load("social/threads.json", {}) or {}).get("threads", []):
+        if not t.get("approved") and not (MODE in ("draft", "dry-run") and ONLY_WEEK == t["key"]):
+            continue
+        d = dt.date.fromisoformat(t["date"])
+        h, m = map(int, t["time_wat"].split(":"))
+        at = dt.datetime(d.year, d.month, d.day, h, m, tzinfo=WAT)
+        if (ONLY_WEEK and ONLY_WEEK != t["key"]) or (not ONLY_WEEK and not (0 <= (today - d).days <= CATCH_UP_DAYS)):
+            continue
+        if f"{t['key']}-x" not in done:
+            link = t.get("link") or SITE_URL
+            yield f"{t['key']}-x", "x", [x.replace("{link}", link) for x in t["posts"]], [("thread", t.get("image"), None)], at
     # one-off posts (such as the vision video): handed to Buffer on their day, to go out at their time
     for e in posts.get("extras", []):
         d = dt.date.fromisoformat(e["date"])
@@ -275,16 +346,36 @@ def main():
     if MODE == "check":
         log("Automatic posting: " + ("ON" if os.environ.get("POSTING_ENABLED") == "true" else
                                      "OFF (set the repository variable POSTING_ENABLED to true)"))
-    if MODE in ("check", "live", "draft"):
+    if MODE in ("check", "live", "draft", "publish-now", "status"):
         org = organization_id()
         chs = channels(org)
+        try:
+            cf = _fields("Channel", "fields")
+            extra = [f for f in ("type", "displayName", "serviceId", "isDisconnected", "url", "externalLink") if f in cf]
+            if extra:
+                for c in gql("query($o: OrganizationId!) { channels(input: {organizationId: $o}) { id service " + " ".join(extra) + " } }", {"o": org})["channels"]:
+                    log("  channel:", c)
+        except Exception as e:
+            log("  (channel details unavailable)", str(e)[:200])
         for p in PLATFORMS:
             c = chs.get(p)
             log(f"  {p:9} -> " + (f"{c['name']} ({c['id']})" + (" [queue paused]" if c.get("isQueuePaused") else "")
                                   if c else "NOT CONNECTED in Buffer"))
         if MODE == "check":
             instagram_fields()
+            li = chs.get("linkedin")
+            if li:
+                try:
+                    r = gql("query($o: OrganizationId!, $c: [ChannelId!]) { posts(input: {organizationId: $o, filter: {channelIds: $c}}) "
+                            "{ edges { node { id status text sentAt } } } }", {"o": org, "c": [li["id"]]})
+                    for e in r["posts"]["edges"]:
+                        n = e["node"]; log("  linkedin post:", n["id"], n["status"], n.get("sentAt"), (n["text"] or "")[:60].replace("\n", " "))
+                except Exception as e:
+                    log("  (could not list LinkedIn posts)", str(e)[:300])
             return
+    if MODE in ("publish-now", "status"):
+        publish_now(org, read_only=(MODE == "status"))
+        return
     todo = list(jobs(today, now))
     if not todo:
         log("Nothing to post now.")
@@ -294,8 +385,9 @@ def main():
     if ONLY_PLATFORM:
         todo = [t for t in todo if t[1] == ONLY_PLATFORM]
     for key, p, text, assets, when in todo:
+        shown = "\n--- next post in thread ---\n".join(text) if isinstance(text, list) else text
         log(f"\n== {key} (" + ", ".join(f"{k}: {a}" for k, a, _ in assets) + ")"
-            + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{text}\n")
+            + (f", at {when:%Y-%m-%d %H:%M} Lagos time" if when else "") + f"\n{shown}\n")
         if MODE not in ("live", "draft"):
             continue
         if p not in chs:
@@ -303,11 +395,26 @@ def main():
             failed += 1
             continue
         try:
+            if assets[0][0] == "thread":
+                if os.environ.get("FORCE") == "1":
+                    when = None
+                img = upload_file(org, os.path.join(ROOT, assets[0][1])) if assets[0][1] else None
+                pid = create_thread(chs[p]["id"], text, when, draft=(MODE == "draft"), first_image=img)
+                if MODE == "draft":
+                    log(f"  saved as a draft in Buffer (post {pid}); nothing published")
+                    continue
+                done[key] = {"post": pid, "at": dt.datetime.now(WAT).isoformat(timespec="minutes")}
+                with open(os.path.join(ROOT, "social/posted.json"), "w") as fh:
+                    json.dump(done, fh, indent=1, sort_keys=True)
+                log(f"  sent to Buffer (post {pid})" + (f"; it goes out at {when:%Y-%m-%d %H:%M} Lagos time" if when else ""))
+                continue
             ids = []
             for kind, rel, title in assets:
                 path = os.path.join(ROOT, rel)
                 f = x_clip(path) if (p == "x" and kind == "video") else path
                 ids.append((kind, upload_file(org, f), title))
+            if os.environ.get("FORCE") == "1":
+                when = None   # a forced re-post goes out now
             pid = create_post(chs[p]["id"], text, ids, p, when, draft=(MODE == "draft"))
             if MODE == "draft":
                 log(f"  saved as a draft in Buffer (post {pid}); nothing published")
